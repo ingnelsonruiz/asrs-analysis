@@ -63,7 +63,7 @@ Las diferencias se concentran en tres puntos y no cambian ninguna conclusión de
 
 1. **Estabilidad por remuestreo (Tablas 12 y 14).** El protocolo exacto de las réplicas no está documentado; con 30 remuestreos con reposición y 50 reinicios, los ARI son entre 0,03 y 0,09 mayores que los publicados, pero se conserva el orden: la fusión 50/50 es la representación más estable de todas las evaluadas.
 2. **Particiones de k-means (Tablas 13 y 15–18).** Los tamaños de los perfiles difieren en cinco reportes o menos; en la Tabla 13, la silueta difiere en menos de 0,001 y el índice de Davies-Bouldin en menos de 0,08; las proporciones por perfil cambian en menos de un punto porcentual.
-3. **BERTopic (Tabla 11).** La fragmentación produce 2.506 fragmentos frente a 2.699 y el ruido de HDBSCAN es mayor; la conclusión se mantiene: los embeddings generales no superan la coherencia de la línea base TF-IDF.
+3. **BERTopic (Tabla 11).** La fragmentación produce 2.506 fragmentos frente a 2.699 y HDBSCAN deja sin asignar el 35 % de los documentos (22 % en la tesis); la coherencia queda en el mismo rango que la línea base (C_v de 0,646 frente a 0,636 con K = 12), de modo que la conclusión se mantiene: los embeddings generales no aportan una ventaja clara y dejan una fracción importante de documentos sin tópico.
 
 Además, unos pocos reportes con puntaje igual a un corte del índice cambian de nivel por redondeo de punto flotante, lo que mueve algunas razones de momios del ICR sin factores humanos (Tablas 22 y 23); la mayor diferencia es la de la fatiga (hasta 0,21), que tiene solo 44 reportes. La conclusión se mantiene: la carga de trabajo es el único factor significativo tras la corrección de Holm.
 

@@ -3,7 +3,7 @@
 Repositorio de la tesis de Maestría en Ciencia de Datos y Analítica (UNAD)
 **Cristhian Alexander Rodríguez Santanilla**, con la dirección de Andrés Felipe Solis Pino.
 
-- Plataforma analítica (versión 2.0): https://asrs-analysis.vercel.app/ (archivo `index.html`)
+- Plataforma analítica (versión 2.1): https://asrs-analysis.vercel.app/ (archivo `index.html`). La v2.1 replica las decisiones del flujo reproducible: separador `;` y conteo por reporte, corpus solo con narrativas, fusión de variables estructuradas y texto con k-means++ (50 reinicios, semilla 42), Índice de Complejidad del Reporte sin factores humanos (Tabla 19) y las 16 estrategias del Capítulo 7.
 - Datos: `data/ASRS_DBOnline.csv`, 1.003 reportes públicos y desidentificados del NASA ASRS (julio de 2012 a enero de 2025)
 
 ## Instalación y verificación

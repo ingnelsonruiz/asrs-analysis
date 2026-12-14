@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASRS Human Error Analysis — v2.0</title>
+  <title>ASRS Human Error Analysis — v2.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -186,14 +186,14 @@
 <body>
 <header>
   <div class="header-inner">
-    <div class="logo">ASRS <span>Error Analysis</span> <span style="font-size:.7rem;opacity:.6;font-weight:400">v2.0</span></div>
+    <div class="logo">ASRS <span>Error Analysis</span> <span style="font-size:.7rem;opacity:.6;font-weight:400">v2.1</span></div>
     <nav>
       <button class="nav-btn active" onclick="switchTab('upload')" id="btn-upload">📂 Cargar</button>
       <button class="nav-btn" onclick="switchTab('overview')" id="btn-overview" disabled>📊 Visión General</button>
       <button class="nav-btn" onclick="switchTab('eda')" id="btn-eda" disabled>🔍 EDA</button>
       <button class="nav-btn" onclick="switchTab('nlp')" id="btn-nlp" disabled>💬 NLP</button>
       <button class="nav-btn" onclick="switchTab('clustering')" id="btn-clustering" disabled>🔮 Clustering</button>
-      <button class="nav-btn" onclick="switchTab('risk')" id="btn-risk" disabled>⚠️ ML / Riesgo</button>
+      <button class="nav-btn" onclick="switchTab('risk')" id="btn-risk" disabled>⚠️ Complejidad</button>
       <button class="nav-btn" onclick="switchTab('mitigation')" id="btn-mitigation" disabled>🛡️ Mitigación</button>
     </nav>
     <div class="status-pill">
@@ -300,7 +300,7 @@
   <div class="tab-panel" id="tab-clustering">
     <div class="section-header">
       <h2>Clustering de Reportes</h2>
-      <p>TF-IDF disperso → LSA → K-Means (k=6) sobre el corpus completo</p>
+      <p>Fusión de variables estructuradas y texto (pesos iguales) → k-means++ (K = 6, 50 reinicios), como en el apartado 5.5</p>
     </div>
     <div class="method-note" id="cluster-meta"></div>
     <div class="chart-box" style="margin-bottom:1.25rem">
@@ -313,22 +313,22 @@
   <!-- ── RISK TAB ── -->
   <div class="tab-panel" id="tab-risk">
     <div class="section-header">
-      <h2>Perfil de Riesgo</h2>
-      <p>Índice de Riesgo Compuesto (IRC) calibrado sobre la distribución empírica</p>
+      <h2>Complejidad del Reporte</h2>
+      <p>Índice de Complejidad del Reporte (ICR) sin el componente de factores humanos — no es una medida de riesgo</p>
     </div>
     <div class="method-note" id="risk-meta"></div>
     <div class="charts-grid" style="margin-bottom:1.25rem">
       <div class="chart-box">
-        <h3>Distribución de Niveles de Riesgo</h3>
+        <h3>Distribución de Niveles de Complejidad</h3>
         <div class="chart-wrap"><canvas id="chart-risk-dist"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Factores que Elevan el Riesgo</h3>
+        <h3>Contribución Media de cada Componente al ICR (puntos)</h3>
         <div class="chart-wrap"><canvas id="chart-risk-factors"></canvas></div>
       </div>
     </div>
     <div class="chart-box">
-      <h3>Reportes de Riesgo ALTO / CRÍTICO</h3>
+      <h3>Reportes de Complejidad Alta y Muy Alta (para revisión prioritaria)</h3>
       <div class="table-wrap"><table id="risk-table"><thead><tr><th>#</th><th>Nivel</th><th>Score</th><th>Anomalías</th><th>Factores Humanos</th><th>Extracto Narrativo</th></tr></thead><tbody id="risk-tbody"></tbody></table></div>
     </div>
   </div>
@@ -337,7 +337,7 @@
   <div class="tab-panel" id="tab-mitigation">
     <div class="section-header">
       <h2>Estrategias de Mitigación</h2>
-      <p>Recomendaciones SMS operacionales basadas en los hallazgos del dataset</p>
+      <p>Las dieciséis estrategias del Capítulo 7, sin orden de prioridad. La priorización corresponde al panel de expertos (apartado 7.5).</p>
     </div>
     <div class="mit-grid" id="mit-grid"></div>
   </div>
@@ -346,7 +346,7 @@
 <script>
 
 const CAT_COLORS = ['#3b82f6','#0d9488','#d97706','#dc2626','#7c3aed','#f97316','#0891b2','#65a30d','#db2777','#9ca3af'];
-const CLUSTER_COLORS = ['#3b82f6','#0d9488','#d97706','#7c3aed','#dc2626'];
+const CLUSTER_COLORS = ['#3b82f6','#0d9488','#d97706','#7c3aed','#dc2626','#db2777'];
 
 const STOPWORDS = new Set([
   'a','an','the','and','or','but','in','on','at','to','for','of','with','by','from','as',
@@ -362,9 +362,11 @@ const STOPWORDS = new Set([
   'reported','indicated','felt','seemed','appeared','around','toward','towards','along',
   'already','another','since','now','however','therefore','thus','although','despite',
   'without','against','between','above','below','off','again','further','s','re','ve',
-  'contacted','advised','crew','aircraft','flight','pilot','controller','atc','tower',
-  'radar','traffic','approach','departure','en','route','center','sector','frequency',
-  'clearance','altitude','heading','speed','position','report','reported','reporting',
+  // v2.1 — se conservan los términos de dominio que el flujo reproducible usa para
+  // caracterizar los perfiles (traffic, controller, sector, radar, heading, approach, altitude, speed).
+  'contacted','advised','crew','aircraft','flight','pilot','atc','tower',
+  'departure','en','route','center','frequency',
+  'clearance','position','report','reported','reporting',
   'asked','told','said','heard','thought','knew','aware','observed','noticed','saw',
   'made','took','began','started','tried','attempted','continued','turned','called',
   // v2.0 — artefactos de desidentificación del ASRS: marcadores que sustituyen
@@ -437,6 +439,25 @@ function countValues(data, col) {
   return Object.entries(freq).sort((a,b) => b[1]-a[1]);
 }
 
+// v2.1 — campos multivaluados: el ASRS separa valores con ';'. La '/' forma parte del
+// nombre de la categoría (p. ej. 'Deviation / Discrepancy - Procedural'), no es separador.
+function splitMulti(v) {
+  return String(v || '').split(';').map(x => x.trim())
+    .filter(x => x && !['none', 'n/a', 'na'].includes(x.toLowerCase()));
+}
+function rowCategories(row, cols) {
+  const set = new Set();
+  cols.forEach(c => splitMulti(row[c]).forEach(x => set.add(x)));
+  return set;
+}
+// Conteo por reporte: una categoría cuenta una sola vez por reporte aunque aparezca
+// en varios campos (p. ej. Human Factors de los reportantes 1 y 2).
+function countMulti(data, cols) {
+  const freq = {};
+  data.forEach(r => rowCategories(r, cols).forEach(x => { freq[x] = (freq[x] || 0) + 1; }));
+  return Object.entries(freq).sort((a, b) => b[1] - a[1]);
+}
+
 function countFlags(data, cols) {
   const freq = {};
   cols.forEach(col => {
@@ -496,7 +517,10 @@ function groupByPeriod(data, dateCol) {
 function detectColumns(data, headers) {
   // v2.0 — prioridad explícita + verificación de longitud media (evita 'Reporter Organization',
   // 'ASRS Report Number' y otros campos categóricos que contienen la subcadena 'report')
-  const narrativeHints = ['narrative', 'synopsis', 'callback', 'description', 'remark', 'comment'];
+  // v2.1 — corpus = narrativas de los reportantes (Report 1/2 Narrative), igual que el flujo
+  // reproducible. Se excluyen la sinopsis del analista y el callback.
+  const EXCLUIR_TEXTO = ['synopsis', 'callback'];
+  const narrativeHints = ['narrative', 'description', 'remark', 'comment'];
   const avgLen = h => {
     const n = Math.min(data.length, 150);
     return data.slice(0, n).reduce((s, r) => s + (r[h] || '').length, 0) / Math.max(n, 1);
@@ -504,15 +528,17 @@ function detectColumns(data, headers) {
   let narrativeCols = [];
   for (const hint of narrativeHints) {
     headers.forEach(h => {
-      if (h.toLowerCase().includes(hint) && avgLen(h) > 40 && !narrativeCols.includes(h))
+      const l = h.toLowerCase();
+      if (l.includes(hint) && !EXCLUIR_TEXTO.some(x => l.includes(x)) && avgLen(h) > 40 && !narrativeCols.includes(h))
         narrativeCols.push(h);
     });
+    if (hint === 'narrative' && narrativeCols.length) break;   // ASRS: solo narrativas
   }
   let narrativeCol = narrativeCols[0] || null;
 
   if (!narrativeCol) {
     let maxAvg = 0;
-    headers.forEach(h => {
+    headers.filter(h => !EXCLUIR_TEXTO.some(x => h.toLowerCase().includes(x))).forEach(h => {
       const avg = data.slice(0, 100).reduce((s, r) => s + (r[h] || '').length, 0) / Math.min(data.length, 100);
       if (avg > maxAvg && avg > 30) { maxAvg = avg; narrativeCol = h; }
     });
@@ -536,10 +562,10 @@ function detectColumns(data, headers) {
   }
 
   // Detect flag columns
-  const anomalyCols = headers.filter(h => {
-    const l = h.toLowerCase();
-    return l.includes('anomaly') || l.includes('events.anomaly') || l.includes('event');
-  });
+  // v2.1 — solo el campo Anomaly. La v2.0 incluía toda columna con 'event' (Result,
+  // Detector, Miss Distance…), lo que metía el criterio externo Result en el índice.
+  const last = h => h.split('.').slice(-1)[0].toLowerCase().trim();
+  const anomalyCols = headers.filter(h => last(h).includes('anomaly'));
 
   const hfCols = headers.filter(h => {
     const l = h.toLowerCase();
@@ -548,7 +574,18 @@ function detectColumns(data, headers) {
 
   const phaseCols = headers.filter(h => {
     const l = h.toLowerCase();
-    return l.includes('phase') || l.includes('flight phase');
+    return l.includes('flight phase');
+  });
+
+  // v2.1 — bloque estructurado de la fusión (Apéndice B): fase, anomalía, detector, factores
+  // humanos, función del reportante, tipo de operador, parte FAR y organización.
+  // Primary Problem y Result quedan excluidos: son criterio externo, nunca insumo.
+  const STRUCT_FIELDS = ['flight phase', 'anomaly', 'detector', 'human factors', 'function',
+                         'aircraft operator', 'operating under far part', 'reporter organization'];
+  const PROHIBIDOS = ['primary problem', 'result'];
+  const structCols = headers.filter(h => {
+    const l = last(h);
+    return STRUCT_FIELDS.includes(l) && !PROHIBIDOS.includes(l);
   });
 
   // Detect categorical columns excluding date-like numbers
@@ -573,6 +610,7 @@ function detectColumns(data, headers) {
   S.cols = {
     narrative: narrativeCol,
     narrativeAll: narrativeCols,
+    struct: structCols,
     date: dateCol,
     anomaly: anomalyCols,
     hf: hfCols,
@@ -596,9 +634,9 @@ function computeOverview() {
     }
   }
 
-  const anomaly = countFlags(data, S.cols.anomaly);
-  const hf = countFlags(data, S.cols.hf);
-  const phase = countFlags(data, S.cols.phase);
+  const anomaly = countMulti(data, S.cols.anomaly);
+  const hf = countMulti(data, S.cols.hf);
+  const phase = countMulti(data, S.cols.phase);
 
   let topCat = null;
   if (S.cols.categorical.length) {
@@ -680,8 +718,9 @@ function computeBigrams(texts, topK=15) {
 
 function computeNLP() {
   if (!S.cols.narrative) { S.computed.nlp = { keywords:[], bigrams:[] }; return; }
-  const texts = S.raw.map(r => r[S.cols.narrative]||'').filter(t => t.length > 10);
-  const sample = texts.length > 2000 ? texts.slice(0,2000) : texts;
+  const nc = S.cols.narrativeAll && S.cols.narrativeAll.length ? S.cols.narrativeAll : [S.cols.narrative];
+  const texts = S.raw.map(r => nc.map(c => r[c] || '').join(' ').trim()).filter(t => t.length > 10);
+  const sample = texts;   // v2.1 — corpus completo, sin muestreo
   const keywords = computeTFIDF(sample, 20);
   const bigrams = computeBigrams(sample, 15);
   S.computed.nlp = { keywords, bigrams };
@@ -755,25 +794,49 @@ function csrTMulVec(A, u) {
   return out;
 }
 
-function kmeans(vectors, k, maxIter=25) {
+// v2.1 — generador pseudoaleatorio con semilla (mulberry32): resultados reproducibles.
+function rngSeeded(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// v2.1 — k-means++ con varios reinicios, conservando la solución de menor inercia
+// (flujo reproducible: 50 reinicios, semilla 42).
+function kmeansRestarts(vectors, k, nInit = 50, seed = 42) {
+  const rand = rngSeeded(seed);
+  let best = null;
+  for (let r = 0; r < nInit; r++) {
+    const res = kmeans(vectors, k, 100, rand);
+    let inertia = 0;
+    for (let i = 0; i < vectors.length; i++) inertia += euclidean(vectors[i], res.centroids[res.assignments[i]]) ** 2;
+    if (!best || inertia < best.inertia) best = { ...res, inertia };
+  }
+  return best;
+}
+
+function kmeans(vectors, k, maxIter=25, rand=Math.random) {
   const n = vectors.length;
   if (n < k) k = n;
   const d = vectors[0].length;
 
   const idxs = [];
-  idxs.push(Math.floor(Math.random() * n));
+  idxs.push(Math.floor(rand() * n));
   while (idxs.length < k) {
     const dists = vectors.map((v, i) => {
       if (idxs.includes(i)) return 0;
       return Math.min(...idxs.map(ci => euclidean(v, vectors[ci])**2));
     });
     const total = dists.reduce((s,v) => s+v, 0);
-    let r = Math.random() * total, cumul = 0;
+    let r = rand() * total, cumul = 0;
     for (let i = 0; i < n; i++) {
       cumul += dists[i];
       if (cumul >= r) { idxs.push(i); break; }
     }
-    if (idxs.length < k) idxs.push(Math.floor(Math.random() * n));
+    if (idxs.length < k) idxs.push(Math.floor(rand() * n));
   }
   let centroids = idxs.map(i => [...vectors[i]]);
   let assignments = new Array(n).fill(0);
@@ -859,7 +922,8 @@ function buildVocabulary(texts, minDF=5, maxDFRatio=0.60, maxFeatures=1500) {
     .sort();
 }
 
-function truncatedSVD(A, k, iters=15) {
+function truncatedSVD(A, k, iters=15, seed=42) {
+  const rand = rngSeeded(seed);
   // v2.1 — LSA por iteración de potencias sobre matriz dispersa, con deflación
   // explícita de los componentes ya extraídos. No se centra la matriz: el análisis
   // semántico latente opera sobre la matriz término-documento sin centrar
@@ -870,7 +934,7 @@ function truncatedSVD(A, k, iters=15) {
 
   for (let c = 0; c < k; c++) {
     let v = new Float64Array(A.nCols);
-    for (let i = 0; i < A.nCols; i++) v[i] = Math.random() - 0.5;
+    for (let i = 0; i < A.nCols; i++) v[i] = rand() - 0.5;
     let nv = 0; for (let i=0;i<A.nCols;i++) nv += v[i]*v[i]; nv = Math.sqrt(nv) || 1;
     for (let i = 0; i < A.nCols; i++) v[i] /= nv;
 
@@ -928,11 +992,40 @@ function computeClustering() {
   const A = buildTFIDFMatrix(valid.map(o=>o.t), vocab);
 
   // v2.0 — reducción de dimensionalidad antes del agrupamiento
-  const nComp = Math.min(40, A.nCols - 1, A.nRows - 1);
-  const { Z, comps, explained } = truncatedSVD(A, nComp);
+  // Bloque de texto: LSA de 50 componentes, normalizado a norma unitaria (apartado 5.2)
+  const nComp = Math.min(50, A.nCols - 1, A.nRows - 1);
+  const { Z: Zt, explained } = truncatedSVD(A, nComp);
+
+  // v2.1 — Bloque estructurado: presencia/ausencia de cada categoría (unidad reporte),
+  // SVD truncada a 50 componentes y norma unitaria; mismo procedimiento que el texto.
+  let Z = Zt, structInfo = null;
+  const sc = S.cols.struct || [];
+  if (sc.length) {
+    const catIndex = new Map();
+    const rowsCats = valid.map(o => {
+      const cats = [];
+      sc.forEach(col => splitMulti(S.raw[o.i][col]).forEach(v => {
+        const key = col.split('.').slice(-1)[0].trim() + ': ' + v;
+        if (!catIndex.has(key)) catIndex.set(key, catIndex.size);
+        cats.push(catIndex.get(key));
+      }));
+      return [...new Set(cats)].sort((a, b) => a - b);
+    });
+    const rowPtr = [0], colIdx = [], values = [];
+    rowsCats.forEach(cs => { cs.forEach(c => { colIdx.push(c); values.push(1); }); rowPtr.push(colIdx.length); });
+    const B = { nRows: valid.length, nCols: catIndex.size, rowPtr, colIdx, values };
+    const nS = Math.min(50, B.nCols - 1, B.nRows - 1);
+    if (nS >= 2) {
+      const { Z: Zs, explained: expS } = truncatedSVD(B, nS, 15, 7);
+      // Fusión con pesos iguales: cada bloque (norma 1) se multiplica por √0,5 y se concatena
+      const w = Math.sqrt(0.5);
+      Z = Zt.map((zt, r) => zt.map(x => x * w).concat(Zs[r].map(x => x * w)));
+      structInfo = { nCats: B.nCols, nComp: nS, explained: expS, fields: sc.length };
+    }
+  }
 
   const K = 6;
-  const { assignments } = kmeans(Z, K);
+  const { assignments, inertia } = kmeansRestarts(Z, K, 50, 42);
 
   // Etiquetas: término de mayor peso TF-IDF medio dentro de cada conglomerado
   const vocabArr = A.vocabArr;
@@ -955,37 +1048,53 @@ function computeClustering() {
   S.computed.clustering = {
     points2D: pca.points, assignments, clusterLabels, sizes, K,
     varPC1: pca.varPC1, varPC2: pca.varPC2,
-    lsaVar: explained, lsaComp: nComp, vocabSize: A.nCols, nDocs: A.nRows
+    lsaVar: explained, lsaComp: nComp, vocabSize: A.nCols, nDocs: A.nRows, structInfo, inertia
   };
 }
 
-const HIGH_RISK_PHASES = ['takeoff','landing','approach','final','descent','initial climb','go-around'];
-
-function rowComponents(row) {
-  const anomalyCount = S.cols.anomaly.filter(c => {
-    const v = (row[c]||'').trim(); return v && v.toLowerCase() !== 'none';
-  }).length;
-  const hfCount = S.cols.hf.filter(c => {
-    const v = (row[c]||'').trim(); return v && v.toLowerCase() !== 'none';
-  }).length;
-  const phaseActive = S.cols.phase.filter(c => {
-    const v = (row[c]||'').trim().toLowerCase();
-    return v && HIGH_RISK_PHASES.some(p => v.includes(p));
-  }).length;
-  let sev = 0;
-  if (S.cols.narrative) {
-    const narrCols = S.cols.narrativeAll && S.cols.narrativeAll.length
-        ? S.cols.narrativeAll : [S.cols.narrative];
-    const narr = narrCols.map(c => (row[c]||'')).join(' ').toLowerCase();
-    const riskWords = ['collision','impact','emergency','mayday','near miss','incursion',
-                       'loss of control','fire','smoke','stall','tcas ra'];
-    riskWords.forEach(w => { if (narr.includes(w)) sev++; });
+// v2.1 — Índice de Complejidad del Reporte (ICR), apartados 5.7 y 6.6.
+// Fases críticas del apartado 5.7: despegue, ascenso inicial, ascenso, aproximación,
+// aterrizaje, descenso y motor y al aire.
+const CRITICAL_PHASES = ['takeoff','initial climb','climb','initial approach','final approach','approach',
+                         'landing','descent','go around','go-around'];
+// Familias de severidad léxica (Tabla 21) con tratamiento de negación tipo NegEx:
+// una coincidencia precedida por un negador en una ventana de tres palabras no cuenta.
+const SEV_FAMILIES = {
+  'Colisión': [/\bcollision/], 'Impacto': [/\bimpact/], 'Emergencia': [/\bemergency/],
+  'Incursión': [/\bincursion/], 'Pérdida de control': [/\bloss of control/],
+  'Incendio': [/\bfire\b/], 'Humo': [/\bsmoke/], 'Entrada en pérdida': [/\bstall/],
+  'TCAS': [/\btcas\b/]
+};
+const NEGADORES = new Set(['no','not','without','never','negative','none','nor','denied','neither']);
+function familiaPresente(texto, patrones) {
+  for (const p of patrones) {
+    const re = new RegExp(p.source, 'g');
+    let m;
+    while ((m = re.exec(texto)) !== null) {
+      const previas = texto.slice(Math.max(0, m.index - 60), m.index).split(/[^a-z']+/).filter(Boolean).slice(-3);
+      if (!previas.some(w => NEGADORES.has(w) || w.endsWith("n't"))) return true;
+    }
   }
-  return { anom: anomalyCount, hf: hfCount, fase: phaseActive, sev };
+  return false;
 }
 
-// v2.0 — pesos normalizados que suman 1; el IRC se lee como % del riesgo máximo observable
-const IRC_WEIGHTS = { anom: 0.35, hf: 0.30, fase: 0.15, sev: 0.20 };
+function rowComponents(row) {
+  const anom = rowCategories(row, S.cols.anomaly).size;          // densidad de anomalías
+  const hf = rowCategories(row, S.cols.hf).size;                 // solo informativo: NO entra al ICR
+  const fases = [...rowCategories(row, S.cols.phase)].map(x => x.toLowerCase());
+  const fase = fases.some(f => CRITICAL_PHASES.some(p => f.includes(p))) ? 1 : 0;   // binaria
+  let sev = 0;
+  if (S.cols.narrative) {
+    const nc = S.cols.narrativeAll && S.cols.narrativeAll.length ? S.cols.narrativeAll : [S.cols.narrative];
+    const narr = nc.map(c => (row[c] || '')).join(' ').toLowerCase();
+    Object.values(SEV_FAMILIES).forEach(pats => { if (familiaPresente(narr, pats)) sev++; });
+  }
+  return { anom, hf, fase, sev };
+}
+
+// v2.1 — Tabla 19, variante sin factores humanos (pesos re-normalizados). Incluir los
+// factores humanos produce asociaciones espurias por acoplamiento matemático (apartado 5.8).
+const ICR_WEIGHTS = { anom: 0.50, fase: 0.21, sev: 0.29 };
 
 function quantile(sorted, q) {
   if (!sorted.length) return 0;
@@ -999,7 +1108,7 @@ function computeRisk() {
   // v2.0 — recalibración por cuantiles. La v1.0 usaba umbrales absolutos (2/5/8) que
   // clasificaban el 97,7 % de los reportes como ALTO o CRÍTICO y ninguno como BAJO.
   const comps = S.raw.map(rowComponents);
-  const keys = ['anom','hf','fase','sev'];
+  const keys = ['anom','fase','sev'];
   const mins = {}, maxs = {};
   keys.forEach(k => {
     mins[k] = Math.min(...comps.map(c => c[k]));
@@ -1010,7 +1119,7 @@ function computeRisk() {
     let s = 0;
     keys.forEach(k => {
       const range = (maxs[k] - mins[k]) || 1;
-      s += ((c[k] - mins[k]) / range) * IRC_WEIGHTS[k];
+      s += ((c[k] - mins[k]) / range) * ICR_WEIGHTS[k];
     });
     return Math.round(s * 1000) / 10;              // escala 0–100
   });
@@ -1030,36 +1139,47 @@ function computeRisk() {
   const dist = { LOW:0, MEDIUM:0, HIGH:0, CRITICAL:0 };
   scored.forEach(s => dist[s.level]++);
 
-  const riskFactors = [];
-  if (S.computed.overview.anomaly.length)
-    S.computed.overview.anomaly.slice(0,8).forEach(([k,v]) => riskFactors.push({label:k, value:v}));
-  if (S.computed.overview.hf.length)
-    S.computed.overview.hf.slice(0,5).forEach(([k,v]) => riskFactors.push({label:k, value:v}));
-  riskFactors.sort((a,b) => b.value - a.value);
+  // v2.1 — contribución media de cada componente al ICR (puntos sobre 100). Ya no se
+  // muestran factores humanos asociados al índice: serían producto del acoplamiento.
+  const nombres = { anom: 'Densidad de anomalías', fase: 'Criticidad de la fase', sev: 'Severidad léxica' };
+  const riskFactors = keys.map(k => {
+    const range = (maxs[k] - mins[k]) || 1;
+    const mean = comps.reduce((a, c) => a + (c[k] - mins[k]) / range, 0) / comps.length;
+    return { label: nombres[k], value: Math.round(mean * ICR_WEIGHTS[k] * 1000) / 10 };
+  });
 
   const highRisk = scored.filter(s => s.level === 'HIGH' || s.level === 'CRITICAL')
     .sort((a,b) => b.score - a.score).slice(0, 20);
 
-  S.computed.risk = { dist, riskFactors, highRisk, scored, cuts: cut, weights: IRC_WEIGHTS };
+  S.computed.risk = { dist, riskFactors, highRisk, scored, cuts: cut, weights: ICR_WEIGHTS };
 }
 
+// v2.1 — las estrategias son las dieciséis del Capítulo 7 (Tablas 26 y 27), no un
+// catálogo genérico. Se muestran sin orden de prioridad: la priorización es la del panel.
+const ESTRATEGIAS_ESTUDIO = [
+  ['E1','Carga de trabajo','Redistribución de tareas no esenciales en los picos operacionales recurrentes','Único factor asociado con la complejidad tras el ajuste; sin asociación con el desenlace severo.'],
+  ['E2','Confusión','Rediseño de los puntos de los procedimientos donde la ambigüedad es recurrente','Concentrada en rodaje; la asociación bivariada no se sostiene tras el ajuste.'],
+  ['E3','Conciencia situacional','Verificaciones cruzadas verbalizadas en las transiciones de fase','Factor más frecuente; sin asociación ajustada.'],
+  ['E4','Diagnóstico de fallas','Entrenamiento en diagnóstico de fallas críticas con listas y manuales de referencia rápida','Concentrado en P4; su asociación con la severidad se explica por el estado del equipo.'],
+  ['E5','Interfaz humano-máquina','Revisión de los modos de automatización que generan errores en la aproximación','Sobrerrepresentada en la aproximación; sin asociación ajustada.'],
+  ['E6','Formación y calificación','Programa de verificación de competencias técnicas por tarea crítica','Respaldo en la literatura (Hobbs, 2008).'],
+  ['E7','Fatiga','Gestión del riesgo por fatiga con indicadores objetivos de la programación','Sin asociación, con potencia que solo descarta efectos grandes; respaldo en la literatura.'],
+  ['E8','Presión temporal','Protocolo de suspensión de la tarea sin penalización','Sin asociación tras el ajuste.'],
+  ['E9','Distracción','Cabina estéril extendida a las tareas de mantenimiento críticas','Sin asociación tras el ajuste.'],
+  ['E10','Ruptura de la comunicación','Traspaso estructurado entre mantenimiento, despacho y tripulación','Sobrerrepresentada en P6.'],
+  ['E11','P1. Rodaje y conflictos en tierra','Puntos críticos del aeródromo, autorización explícita de cruce, verificación antes del remolque','Indicador: eventos de superficie por mil movimientos.'],
+  ['E12','P2. Mercancías peligrosas','Verificación documental independiente previa al cargue','Indicador: discrepancias detectadas antes del cargue por mil envíos.'],
+  ['E13','P3. Control de tránsito aéreo','Confirmación explícita de autorizaciones e información de tránsito','Indicador: desviaciones de autorización por mil operaciones.'],
+  ['E14','P4. Fallas críticas de equipo','Confiabilidad de componentes con fallas repetitivas y diagnóstico en simulador','Indicador: fallas críticas por mil ciclos y tasa de repetición.'],
+  ['E15','P5. Aproximación y altitud','Aproximación estabilizada, motor y al aire y control de fatiga nocturna','Indicador: aproximaciones no estabilizadas continuadas por mil aproximaciones.'],
+  ['E16','P6. Mantenimiento y despacho','Auditoría del diferimiento bajo MEL y de la coordinación mantenimiento-despacho','Indicador: elementos diferidos por aeronave y tiempo de permanencia.']
+];
 function computeMitigation() {
-  const topAnomalies = S.computed.overview.anomaly.slice(0,6).map(([k]) => k);
-  const cards = [];
-
-  topAnomalies.forEach(label => {
-    let key = Object.keys(MITIGATION_DB).find(k => label.toLowerCase().includes(k.split('/')[0].trim().toLowerCase()));
-    if (!key) key = Object.keys(MITIGATION_DB).find(k => k.toLowerCase().includes(label.split('/')[0].trim().toLowerCase().slice(0,8)));
-    if (key) cards.push({ key, ...MITIGATION_DB[key] });
-  });
-
-  if (cards.length < 4) {
-    Object.entries(MITIGATION_DB).forEach(([key, val]) => {
-      if (!cards.find(c => c.key === key)) cards.push({ key, ...val });
-    });
-  }
-
-  S.computed.mitigation = cards.slice(0, 8);
+  const colores = ['blue','amber','teal','red','purple'];
+  S.computed.mitigation = ESTRATEGIAS_ESTUDIO.map(([id, nombre, linea, respaldo], i) => ({
+    key: `${id}. ${nombre}`, icon: '', color: colores[i % colores.length],
+    description: linea, recs: [respaldo]
+  }));
 }
 
 
@@ -1302,8 +1422,11 @@ function renderClustering() {
 
   const meta = document.getElementById('cluster-meta');
   if (meta) meta.innerHTML =
-    `<strong>Modelo:</strong> TF-IDF (${vocabSize.toLocaleString('es-CO')} términos) → LSA ` +
-    `(${lsaComp} componentes, ${pct(lsaVar)} % var. retenida) → k-means (K=${K}). ` +
+    `<strong>Modelo:</strong> texto: TF-IDF (${vocabSize.toLocaleString('es-CO')} términos) → LSA ` +
+    `(${lsaComp} componentes, ${pct(lsaVar)} % var.)` +
+    (c.structInfo ? ` · estructurado: ${c.structInfo.nCats} categorías de ${c.structInfo.fields} campos → SVD ` +
+      `(${c.structInfo.nComp} componentes, ${pct(c.structInfo.explained)} % var.) · fusión 50/50` : ' · sin bloque estructurado') +
+    ` → k-means++ (K=${K}, 50 reinicios, semilla 42). ` +
     `Corpus completo: ${nDocs.toLocaleString('es-CO')} reportes. ` +
     `<em>Las dos componentes del gráfico retienen ${pct(varPC1+varPC2)} % de la varianza; ` +
     `la proximidad visual es orientativa, no una medida de similitud.</em>`;
@@ -1322,14 +1445,16 @@ function renderRisk() {
   const n1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const rm = document.getElementById('risk-meta');
   if (rm && cuts) rm.innerHTML =
-    `<strong>IRC v2.0 — calibración por cuantiles.</strong> Componentes normalizados y ponderados ` +
-    `(anomalías 0,35 · factores humanos 0,30 · severidad léxica 0,20 · fase crítica 0,15), escala 0–100. ` +
+    `<strong>ICR v2.1 — Tabla 19, variante sin factores humanos.</strong> Componentes normalizados y ponderados ` +
+    `(anomalías 0,50 · severidad léxica 0,29 · fase crítica 0,21), escala 0–100; la severidad léxica excluye ` +
+    `coincidencias negadas (ventana de tres palabras). ` +
     `Cortes empíricos: Medio ≥ ${n1(cuts.med)} (P50) · Alto ≥ ${n1(cuts.alto)} (P80) · ` +
-    `Crítico ≥ ${n1(cuts.crit)} (P95). <em>El IRC ordena reportes para priorizar revisión; ` +
-    `no estima probabilidad de consecuencia material.</em>`;
+    `Muy alto ≥ ${n1(cuts.crit)} (P95). <em>El ICR mide complejidad del reporte (AUC = 0,57 frente al ` +
+    `desenlace severo); no es una medida de riesgo ni de gravedad. Los factores humanos no forman parte del índice ` +
+    `para evitar el acoplamiento matemático descrito en el apartado 5.8.</em>`;
 
   const levels = ['LOW','MEDIUM','HIGH','CRITICAL'];
-  const lvlLabels = ['Bajo','Medio','Alto','Crítico'];
+  const lvlLabels = ['Bajo','Medio','Alto','Muy alto'];
   makePie('chart-risk-dist',
     lvlLabels.map((l,i) => `${l} (${dist[levels[i]]})`),
     levels.map(l => dist[l]),
@@ -1338,22 +1463,22 @@ function renderRisk() {
 
   if (riskFactors.length) {
     const top = riskFactors.slice(0,12);
-    makeHBar('chart-risk-factors', top.map(r=>r.label), top.map(r=>r.value), '#dc2626');
+    makeHBar('chart-risk-factors', top.map(r=>r.label), top.map(r=>r.value), '#1e3a5f');
   }
 
   const levelBadge = {
     LOW:'<span class="badge badge-green">Bajo</span>',
     MEDIUM:'<span class="badge badge-amber">Medio</span>',
     HIGH:'<span class="badge badge-red">Alto</span>',
-    CRITICAL:'<span class="badge badge-red" style="background:#7f1d1d;color:#fff">Crítico</span>'
+    CRITICAL:'<span class="badge badge-red" style="background:#7f1d1d;color:#fff">Muy alto</span>'
   };
 
   const tbody = document.getElementById('risk-tbody');
   tbody.innerHTML = highRisk.map((s, i) => {
     const nc = (S.cols.narrativeAll && S.cols.narrativeAll.length) ? S.cols.narrativeAll : [S.cols.narrative];
     const narr = S.cols.narrative ? (nc.map(c=>s.row[c]||'').join(' ').trim().slice(0,120)+'…') : 'N/D';
-    const anomalies = S.cols.anomaly.filter(c => (s.row[c]||'').trim()).map(c => c.split('.').slice(-1)[0]).slice(0,3).join(', ') || '—';
-    const hfs = S.cols.hf.filter(c => (s.row[c]||'').trim()).map(c => c.split('.').slice(-1)[0]).slice(0,3).join(', ') || '—';
+    const anomalies = [...rowCategories(s.row, S.cols.anomaly)].slice(0,3).join('; ') || '—';
+    const hfs = [...rowCategories(s.row, S.cols.hf)].slice(0,3).join('; ') || '—';
     return `<tr><td>${i+1}</td><td>${levelBadge[s.level]||s.level}</td><td style="font-family:var(--mono);font-size:.8rem">${s.score}</td><td style="font-size:.78rem">${anomalies}</td><td style="font-size:.78rem">${hfs}</td><td style="font-size:.78rem;color:#6b7280">${narr}</td></tr>`;
   }).join('');
 }
@@ -1435,11 +1560,11 @@ async function processCSV(data, headers) {
   await tick();
   computeNLP();
 
-  setProgress(65, 'Ejecutando K-Means...');
+  setProgress(65, 'Ejecutando k-means++ sobre la fusión (50 reinicios)...');
   await tick();
   computeClustering();
 
-  setProgress(80, 'Calculando perfiles de riesgo...');
+  setProgress(80, 'Calculando índice de complejidad...');
   await tick();
   computeRisk();
 

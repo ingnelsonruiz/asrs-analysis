@@ -3,200 +3,284 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASRS Human Error Analysis — v2.1</title>
+  <title>Error humano en operaciones aeronáuticas · ASRS · UNAD</title>
+  <meta name="description" content="Plataforma analítica de la tesis de maestría de Cristhian Alexander Rodríguez Santanilla (MCDA, UNAD): patrones de error humano en reportes ASRS." />
+  <link rel="icon" type="image/png" href="assets/logo_unad.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
   <style>
     :root {
-      --navy:   #1e3a5f;
-      --navy-l: #2d5080;
-      --blue:   #3b82f6;
-      --blue-l: #dbeafe;
-      --teal:   #0d9488;
-      --teal-l: #ccfbf1;
-      --amber:  #d97706;
-      --amber-l:#fef3c7;
-      --red:    #dc2626;
-      --red-l:  #fee2e2;
-      --purple: #7c3aed;
-      --purple-l:#ede9fe;
-      --coral:  #f97316;
-      --green:  #16a34a;
-      --green-l:#dcfce7;
-      --gray-50:#f9fafb; --gray-100:#f3f4f6; --gray-200:#e5e7eb;
-      --gray-300:#d1d5db; --gray-400:#9ca3af; --gray-500:#6b7280;
-      --gray-600:#4b5563; --gray-700:#374151; --gray-800:#1f2937;
-      --radius: 10px; --shadow: 0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
-      --font: 'Inter', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', 'Fira Code', monospace;
+      /* Identidad: la misma paleta de la presentación de sustentación */
+      --noche: #0B1F33;      /* azul noche, fondos de identidad */
+      --inst:  #14365A;      /* azul institucional */
+      --inst-2:#24507F;
+      --ambar: #E8A317;      /* ámbar de señalización: selección y acentos */
+      --ambar-t:#FBF0D6;
+      --papel: #F4F6F9;      /* fondo frío de trabajo */
+      --tinta: #1B2430;
+      --acero: #5B6675;
+      --linea: #DCE2EA;
+      --ok:    #1F7A4D; --ok-t:#E3F2EA;
+      --rev:   #A8501E; --rev-t:#FBEADF;
+      /* compatibilidad con estilos en línea existentes */
+      --navy: var(--inst); --blue: var(--inst-2); --blue-l:#E6EEF7;
+      --teal:#1F7A75; --teal-l:#E0F1EF; --amber:#B7790B; --amber-l:var(--ambar-t);
+      --red:#B4472F; --red-l:#F8E5E0; --purple:#5E5A8F; --purple-l:#ECEBF5;
+      --green:var(--ok); --green-l:var(--ok-t);
+      --gray-50:#F7F9FB; --gray-100:#EEF2F6; --gray-200:var(--linea);
+      --gray-300:#C5CDD8; --gray-400:#8E99A8; --gray-500:var(--acero);
+      --gray-600:#47515F; --gray-700:#333C48; --gray-800:var(--tinta);
+      --radius: 8px;
+      --sombra: 0 1px 2px rgba(11,31,51,.06), 0 6px 20px rgba(11,31,51,.06);
+      --shadow: var(--sombra);
+      --font: 'IBM Plex Sans', system-ui, sans-serif;
+      --serif: 'Source Serif 4', Cambria, Georgia, serif;
+      --mono: var(--font);
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { font-size: 16px; scroll-behavior: smooth; }
-    body { font-family: var(--font); background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+    body { font-family: var(--font); background: var(--papel); color: var(--tinta); min-height: 100vh;
+           display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; border-radius: 4px; }
+    a { color: var(--inst-2); }
 
-    /* ── HEADER ── */
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 0 2rem;
-      position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 2px 8px rgba(0,0,0,.3);
-    }
-    .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; height: 60px; }
-    .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -.5px; white-space: nowrap; }
-    .logo span { color: var(--blue); }
-    nav { flex: 1; display: flex; gap: .25rem; overflow-x: auto; padding: .5rem 0; }
-    nav::-webkit-scrollbar { height: 2px; } nav::-webkit-scrollbar-thumb { background: var(--navy-l); }
+    /* ── IDENTIDAD ── */
+    .identidad { background: #fff; border-bottom: 1px solid var(--linea); }
+    .identidad-inner { max-width: 1320px; margin: 0 auto; padding: .7rem 1.5rem; display: flex; align-items: center; gap: 1.25rem; }
+    .identidad img { height: 38px; width: auto; display: block; }
+    .identidad .sep { width: 1px; align-self: stretch; background: var(--linea); }
+    .identidad .proyecto { line-height: 1.25; min-width: 0; }
+    .identidad .proyecto b { display: block; font: 600 1rem/1.25 var(--serif); color: var(--noche); }
+    .identidad .proyecto span { font-size: .78rem; color: var(--acero); }
+    .identidad .espacio { flex: 1; }
+
+    header { background: var(--noche); position: sticky; top: 0; z-index: 100; }
+    .header-inner { max-width: 1320px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: stretch; gap: 1rem; }
+    nav { flex: 1; display: flex; gap: .15rem; overflow-x: auto; }
+    nav::-webkit-scrollbar { height: 0; }
     .nav-btn {
-      background: none; border: none; color: rgba(255,255,255,.65);
-      padding: .4rem .85rem; border-radius: 6px; font: 500 .82rem var(--font);
-      cursor: pointer; white-space: nowrap; transition: all .15s;
+      position: relative; background: none; border: none; color: rgba(255,255,255,.62);
+      padding: .95rem .95rem .85rem; font: 500 .875rem var(--font);
+      cursor: pointer; white-space: nowrap; transition: color .15s, background .15s;
     }
-    .nav-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
-    .nav-btn.active { background: rgba(59,130,246,.3); color: #fff; }
+    .nav-btn::after { content: ''; position: absolute; left: .7rem; right: .7rem; bottom: 0; height: 3px;
+                      border-radius: 3px 3px 0 0; background: transparent; }
+    .nav-btn:hover:not(:disabled) { color: #fff; background: rgba(255,255,255,.05); }
+    .nav-btn.active { color: #fff; font-weight: 600; background: rgba(232,163,23,.10); }
+    .nav-btn.active::after { background: var(--ambar); }
     .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
-    .status-pill {
-      display: flex; align-items: center; gap: .4rem;
-      background: rgba(255,255,255,.08); border-radius: 20px;
-      padding: .3rem .75rem; font: 500 .76rem var(--font);
-      color: rgba(255,255,255,.8); white-space: nowrap;
-    }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-400); }
-    .status-dot.ready { background: var(--green); box-shadow: 0 0 0 2px rgba(22,163,74,.25); }
-    .status-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+    .status-pill { display: flex; align-items: center; gap: .45rem; align-self: center;
+      border: 1px solid rgba(255,255,255,.16); border-radius: 20px;
+      padding: .3rem .8rem; font: 500 .76rem var(--font); color: rgba(255,255,255,.85); white-space: nowrap; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #8E99A8; }
+    .status-dot.ready { background: #4CC38A; }
+    .status-dot.loading { background: var(--ambar); animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
     /* ── MAIN ── */
-    main { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 2.25rem 1.5rem 4rem; }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel.active { display: block; animation: aparece .25s ease-out; }
+    @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
 
-    /* ── CARDS ── */
-    .card {
-      background: #fff; border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 1.5rem;
-    }
-    .card-title { font-size: .875rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
-    .card-value { font-size: 2.2rem; font-weight: 700; color: var(--gray-800); line-height: 1; }
-    .card-sub { font-size: .8rem; color: var(--gray-500); margin-top: .35rem; }
+    .section-header { margin-bottom: 1.5rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+    .section-header h2 { font: 600 1.75rem/1.2 var(--serif); color: var(--noche); letter-spacing: -.01em; }
+    .section-header p { font-size: .92rem; color: var(--acero); margin-top: .35rem; max-width: 72ch; line-height: 1.5; }
+    .ref-tesis { font-size: .78rem; color: var(--inst); background: #fff; border: 1px solid var(--linea);
+                 border-radius: 20px; padding: .3rem .8rem; white-space: nowrap; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; }
-    .chart-box { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
-    .chart-box h3 { font-size: .9rem; font-weight: 600; color: var(--gray-700); margin-bottom: 1rem; }
-    .chart-wrap { position: relative; height: 260px; }
+    /* ── TARJETAS ── */
+    .card { background: #fff; border-radius: var(--radius); box-shadow: var(--sombra); padding: 1.25rem 1.35rem; border: 1px solid #E8EDF3; }
+    .card-title { font-size: .82rem; font-weight: 500; color: var(--acero); margin-bottom: .55rem; }
+    .card-value { font: 600 2.3rem/1 var(--serif); color: var(--noche); }
+    .card-sub { font-size: .78rem; color: var(--acero); margin-top: .45rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .charts-grid.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem; }
+    .chart-box { background: #fff; border-radius: var(--radius); box-shadow: var(--sombra); padding: 1.25rem 1.35rem; border: 1px solid #E8EDF3; }
+    .chart-box h3 { font: 600 1.02rem/1.3 var(--serif); color: var(--noche); margin-bottom: 1rem; }
+    .chart-wrap { position: relative; height: 270px; }
     .chart-wrap-lg { position: relative; height: 360px; }
     .chart-wrap-xl { position: relative; height: 460px; }
 
-    /* ── UPLOAD ── */
-    #tab-upload { max-width: 680px; margin: 4rem auto; text-align: center; }
-    .upload-title { font-size: 2rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
-    .upload-sub { color: var(--gray-500); margin-bottom: 2rem; font-size: 1rem; }
-    .drop-zone {
-      border: 2.5px dashed var(--gray-300); border-radius: 16px;
-      padding: 3rem 2rem; cursor: pointer; transition: all .2s;
-      background: #fff;
-    }
-    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--blue); background: var(--blue-l); }
-    .drop-icon { font-size: 3rem; margin-bottom: 1rem; }
-    .drop-label { font-size: 1rem; color: var(--gray-600); margin-bottom: .5rem; }
-    .drop-hint { font-size: .8rem; color: var(--gray-400); font-family: var(--mono); }
+    /* ── PORTADA ── */
+    #tab-upload { max-width: 1120px; margin: 0 auto; }
+    .portada { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; padding: 1rem 0 2rem; }
+    .portada .programa { font-size: .9rem; color: var(--inst); font-weight: 500; margin-bottom: 1rem; }
+    .portada h1 { font: 600 clamp(1.9rem, 3.4vw, 2.85rem)/1.12 var(--serif); color: var(--noche); letter-spacing: -.015em; max-width: 24ch; }
+    .portada .bajada { margin-top: 1.1rem; font-size: 1.02rem; line-height: 1.6; color: var(--gray-600); max-width: 62ch; }
+    .acciones { background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 1.4rem; box-shadow: var(--sombra); }
+    .acciones h2 { font: 600 1.1rem var(--serif); color: var(--noche); margin-bottom: .35rem; }
+    .acciones p { font-size: .85rem; color: var(--acero); line-height: 1.5; margin-bottom: 1rem; }
+    .btn-principal { display: flex; width: 100%; align-items: center; justify-content: center; gap: .5rem;
+      background: var(--ambar); color: var(--noche); border: none; border-radius: 8px; padding: .85rem 1rem;
+      font: 600 .95rem var(--font); cursor: pointer; transition: background .15s, transform .1s; }
+    .btn-principal:hover { background: #F2B52F; }
+    .btn-principal:active { transform: translateY(1px); }
+    .btn-principal:disabled { opacity: .6; cursor: wait; }
+    .o-bien { text-align: center; font-size: .78rem; color: var(--gray-400); margin: .9rem 0; }
+    .drop-zone { border: 1.5px dashed var(--gray-300); border-radius: 10px; padding: 1.1rem 1rem; cursor: pointer;
+      transition: border-color .15s, background .15s; background: var(--gray-50); text-align: center; }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--inst-2); background: var(--blue-l); }
+    .drop-label { font-size: .88rem; color: var(--gray-600); }
+    .drop-hint { font-size: .76rem; color: var(--gray-400); margin-top: .3rem; }
     #file-input { display: none; }
-    .btn-upload {
-      display: inline-block; margin-top: 1.25rem;
-      background: var(--blue); color: #fff; border: none;
-      padding: .65rem 1.75rem; border-radius: 8px;
-      font: 600 .9rem var(--font); cursor: pointer; transition: background .15s;
-    }
-    .btn-upload:hover { background: #2563eb; }
-    .format-guide { margin-top: 2rem; text-align: left; background: #fff; border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
-    .format-guide h4 { font-size: .85rem; font-weight: 600; color: var(--gray-700); margin-bottom: .75rem; }
-    .format-guide ul { list-style: none; }
-    .format-guide li { font-size: .8rem; color: var(--gray-500); padding: .25rem 0; padding-left: 1rem; position: relative; }
-    .format-guide li::before { content: '·'; position: absolute; left: 0; color: var(--blue); }
+    .btn-upload { display: none; }
 
-    /* ── NOTA METODOLÓGICA (v2.0) ── */
-    .method-note {
-      background: #f8fafc; border-left: 3px solid var(--teal);
-      border-radius: 6px; padding: .7rem .9rem; margin-bottom: 1rem;
-      font-size: .78rem; color: var(--gray-600); line-height: 1.55;
-    }
-    .method-note strong { color: var(--navy); }
-    .method-note em { color: var(--amber); font-style: normal; font-weight: 500; }
+    /* Ficha de la tesis con formato de tira de progreso de vuelo (flight strip) */
+    .strip { display: grid; grid-template-columns: 1.5fr 1.3fr 1fr 1fr .9fr; background: #fff;
+      border: 1px solid var(--linea); border-radius: 6px; overflow: hidden; box-shadow: var(--sombra); }
+    .strip > div { padding: .85rem 1rem; border-right: 1px dashed var(--linea); min-width: 0; }
+    .strip > div:last-child { border-right: none; }
+    .strip .campo { font-size: .72rem; color: var(--acero); margin-bottom: .25rem; }
+    .strip .valor { font-size: .92rem; font-weight: 600; color: var(--noche); line-height: 1.3; }
+    .strip .valor small { display: block; font-weight: 400; color: var(--acero); font-size: .78rem; margin-top: .15rem; }
+    .strip .cabeza { background: var(--noche); color: #fff; border-right: none; position: relative; }
+    .strip .cabeza .campo { color: rgba(255,255,255,.6); }
+    .strip .cabeza .valor { color: #fff; font: 600 1.02rem/1.3 var(--serif); }
+    .strip .cabeza .valor small { color: rgba(255,255,255,.7); font-family: var(--font); }
+    .strip .cabeza::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 6px; background: var(--ambar); }
 
-    /* ── PROGRESS ── */
-    .progress-bar { height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; margin: 1rem 0; }
-    .progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width .3s; }
-    .processing-msg { font-size: .85rem; color: var(--gray-500); margin-top: .5rem; }
+    .recorrido { margin-top: 2.5rem; }
+    .recorrido h2 { font: 600 1.25rem var(--serif); color: var(--noche); margin-bottom: 1rem; }
+    .pasos { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: .75rem; counter-reset: paso; }
+    .pasos li { counter-increment: paso; background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: .9rem; font-size: .8rem; color: var(--gray-600); line-height: 1.45; }
+    .pasos li::before { content: counter(paso); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem;
+      border-radius: 50%; background: var(--blue-l); color: var(--inst); font-weight: 600; font-size: .75rem; margin-bottom: .5rem; }
+    .pasos li b { display: block; color: var(--noche); font-size: .86rem; margin-bottom: .2rem; }
+    .pasos li span { display: block; color: var(--gray-400); font-size: .74rem; margin-top: .35rem; }
 
-    /* ── BADGE / TAGS ── */
-    .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 20px; font: 600 .72rem var(--font); }
-    .badge-blue { background: var(--blue-l); color: var(--blue); }
+    /* ── NOTA METODOLÓGICA ── */
+    .method-note { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: .85rem 1rem; margin-bottom: 1.25rem;
+      font-size: .84rem; color: var(--gray-600); line-height: 1.6; position: relative; padding-left: 2.9rem; }
+    .method-note::before { content: 'i'; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+      background: var(--blue-l); color: var(--inst); font: italic 600 .85rem var(--serif); position: absolute; left: 1rem; top: .85rem; }
+    .method-note:empty { display: none; }
+    .method-note strong { color: var(--noche); }
+    .method-note em { color: var(--rev); font-style: normal; font-weight: 500; }
+
+    /* ── PROGRESO ── */
+    .progress-bar { height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; margin: 1rem 0 .4rem; }
+    .progress-fill { height: 100%; background: var(--ambar); border-radius: 2px; transition: width .3s; }
+    .processing-msg { font-size: .8rem; color: var(--acero); }
+
+    /* ── INSIGNIAS ── */
+    .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: 20px; font: 600 .72rem var(--font); white-space: nowrap; }
+    .badge-blue { background: var(--blue-l); color: var(--inst); }
     .badge-teal { background: var(--teal-l); color: var(--teal); }
-    .badge-amber { background: var(--amber-l); color: var(--amber); }
+    .badge-amber { background: var(--ambar-t); color: #8A5A05; }
     .badge-red { background: var(--red-l); color: var(--red); }
     .badge-purple { background: var(--purple-l); color: var(--purple); }
-    .badge-green { background: var(--green-l); color: var(--green); }
+    .badge-green { background: var(--ok-t); color: var(--ok); }
 
-    /* ── RISK TABLE ── */
-    .table-wrap { overflow-x: auto; margin-top: 1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
-    th { background: var(--gray-100); color: var(--gray-600); text-align: left; padding: .6rem .75rem; font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid var(--gray-200); }
-    td { padding: .55rem .75rem; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); vertical-align: top; }
+    /* ── TABLAS ── */
+    .table-wrap { overflow-x: auto; margin-top: .5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th { background: var(--gray-50); color: var(--gray-600); text-align: left; padding: .65rem .75rem; font-weight: 600; font-size: .78rem; border-bottom: 1px solid var(--linea); }
+    td { padding: .6rem .75rem; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); vertical-align: top; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--gray-50); }
+    tbody tr:hover td { background: var(--gray-50); }
 
-    /* ── MITIGATION CARDS ── */
-    .mit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
-    .mit-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; border-left: 4px solid var(--blue); }
-    .mit-card.amber { border-left-color: var(--amber); }
-    .mit-card.teal  { border-left-color: var(--teal); }
-    .mit-card.red   { border-left-color: var(--red); }
-    .mit-card.purple{ border-left-color: var(--purple); }
-    .mit-card h3 { font-size: .9rem; font-weight: 700; color: var(--gray-800); margin-bottom: .75rem; }
-    .mit-card p { font-size: .82rem; color: var(--gray-600); margin-bottom: .75rem; line-height: 1.55; }
-    .mit-card ul { list-style: none; }
-    .mit-card li { font-size: .8rem; color: var(--gray-700); padding: .3rem 0; padding-left: 1.25rem; position: relative; }
-    .mit-card li::before { content: '→'; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
-    .mit-card.amber li::before { color: var(--amber); }
-    .mit-card.teal  li::before { color: var(--teal); }
-    .mit-card.red   li::before { color: var(--red); }
-    .mit-card.purple li::before { color: var(--purple); }
+    /* ── MITIGACIÓN ── */
+    .mit-barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .segmentado { display: inline-flex; background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 3px; }
+    .segmentado button { border: none; background: none; padding: .45rem .9rem; border-radius: 6px; font: 500 .82rem var(--font); color: var(--acero); cursor: pointer; }
+    .segmentado button[aria-pressed="true"] { background: var(--noche); color: #fff; font-weight: 600; box-shadow: inset 0 -2px 0 var(--ambar); }
+    .leyenda-panel { font-size: .8rem; color: var(--acero); display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .mit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+    .mit-card { background: #fff; border-radius: var(--radius); border: 1px solid #E8EDF3; box-shadow: var(--sombra); padding: 1.15rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+    .mit-card .mit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+    .mit-card .mit-id { font: 600 .78rem var(--font); color: var(--inst); background: var(--blue-l); border-radius: 6px; padding: .15rem .45rem; }
+    .mit-card h3 { font: 600 1.02rem/1.3 var(--serif); color: var(--noche); margin-top: .35rem; }
+    .mit-card p { font-size: .86rem; color: var(--gray-700); line-height: 1.5; }
+    .mit-card .respaldo { font-size: .78rem; color: var(--acero); line-height: 1.45; }
+    .mit-card .valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--gray-100); }
+    .mit-card .valores div { font-size: .7rem; color: var(--acero); }
+    .mit-card .valores b { display: block; font-size: .92rem; color: var(--noche); }
+    .mit-card .valores b.bajo { color: var(--rev); }
+    .mit-card .orden { font-size: .72rem; color: var(--acero); text-align: right; white-space: nowrap; }
+    .mit-card .orden b { display: block; font: 600 1.35rem/1 var(--serif); color: var(--noche); }
 
-    /* ── CLUSTER INFO ── */
+    /* ── CLUSTERS ── */
     .cluster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; margin-top: 1.25rem; }
-    .cluster-card { border-radius: 8px; padding: .9rem 1rem; background: var(--gray-50); border: 1px solid var(--gray-200); }
-    .cluster-card h4 { font-size: .8rem; font-weight: 700; margin-bottom: .4rem; }
-    .cluster-card .terms { font-size: .72rem; color: var(--gray-500); font-family: var(--mono); }
+    .cluster-card { border-radius: 8px; padding: .9rem 1rem; background: #fff; border: 1px solid var(--linea); }
+    .cluster-card h4 { font-size: .86rem; font-weight: 600; margin-bottom: .4rem; }
+    .cluster-card .terms { font-size: .76rem; color: var(--acero); line-height: 1.5; }
 
-    /* ── SECTION HEADER ── */
-    .section-header { margin-bottom: 1.5rem; }
-    .section-header h2 { font-size: 1.35rem; font-weight: 700; color: var(--gray-800); }
-    .section-header p { font-size: .875rem; color: var(--gray-500); margin-top: .25rem; }
+    /* ── ACERCA DE ── */
+    .acerca { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .bloque { background: #fff; border: 1px solid #E8EDF3; border-radius: var(--radius); box-shadow: var(--sombra); padding: 1.35rem 1.5rem; margin-bottom: 1.25rem; }
+    .bloque h3 { font: 600 1.15rem var(--serif); color: var(--noche); margin-bottom: .75rem; }
+    .bloque p, .bloque li { font-size: .9rem; line-height: 1.62; color: var(--gray-700); }
+    .bloque p + p { margin-top: .6rem; }
+    .bloque ol, .bloque ul { padding-left: 1.2rem; }
+    .bloque li + li { margin-top: .35rem; }
+    .ficha dt { font-size: .76rem; color: var(--acero); margin-top: .7rem; }
+    .ficha dt:first-child { margin-top: 0; }
+    .ficha dd { font-size: .92rem; font-weight: 500; color: var(--noche); }
+    .cita { font-size: .82rem !important; background: var(--gray-50); border: 1px solid var(--linea); border-radius: 6px; padding: .75rem .9rem; }
+    .btn-sec { display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; background: #fff; border: 1px solid var(--gray-300);
+      color: var(--noche); border-radius: 8px; padding: .55rem .9rem; font: 600 .84rem var(--font); cursor: pointer; text-decoration: none; }
+    .btn-sec:hover { border-color: var(--inst-2); }
 
-    @media (max-width: 640px) {
-      main { padding: 1rem .75rem 3rem; }
-      .header-inner { padding: 0 1rem; }
-      .kpi-grid { grid-template-columns: 1fr 1fr; }
+    /* ── PIE ── */
+    footer { background: var(--noche); color: rgba(255,255,255,.72); font-size: .8rem; }
+    .pie { max-width: 1320px; margin: 0 auto; padding: 1.5rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+    .pie .marca { background: #fff; border-radius: 6px; padding: .45rem .7rem; }
+    .pie .marca img { height: 26px; display: block; }
+    .pie p { line-height: 1.55; flex: 1; min-width: 260px; }
+    .pie b { color: #fff; font-weight: 600; }
+    .pie a { color: var(--ambar); }
+
+    @media (max-width: 960px) {
+      .portada, .acerca { grid-template-columns: 1fr; }
+      .strip { grid-template-columns: 1fr 1fr; }
+      .strip > div { border-bottom: 1px dashed var(--linea); }
+      .strip .cabeza { grid-column: 1 / -1; }
+      .pasos { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid.dos { grid-template-columns: 1fr; }
     }
+    @media (max-width: 640px) {
+      main { padding: 1.25rem .9rem 3rem; }
+      .identidad .sep, .identidad .proyecto span { display: none; }
+      .identidad img { height: 30px; }
+      .header-inner { padding: 0 .5rem; }
+      .status-pill { display: none; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid, .charts-grid.dos { grid-template-columns: 1fr; }
+      .strip { grid-template-columns: 1fr; }
+      .pasos { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
+<div class="identidad">
+  <div class="identidad-inner">
+    <img src="assets/logo_unad.png" alt="Universidad Nacional Abierta y a Distancia UNAD" width="209" height="38" />
+    <div class="sep" aria-hidden="true"></div>
+    <div class="proyecto">
+      <b>Patrones de error humano en operaciones aeronáuticas</b>
+      <span>Maestría en Ciencia de Datos y Analítica, ECBTI</span>
+    </div>
+    <div class="espacio"></div>
+  </div>
+</div>
 <header>
   <div class="header-inner">
-    <div class="logo">ASRS <span>Error Analysis</span> <span style="font-size:.7rem;opacity:.6;font-weight:400">v2.1</span></div>
-    <nav>
-      <button class="nav-btn active" onclick="switchTab('upload')" id="btn-upload">📂 Cargar</button>
-      <button class="nav-btn" onclick="switchTab('overview')" id="btn-overview" disabled>📊 Visión General</button>
-      <button class="nav-btn" onclick="switchTab('eda')" id="btn-eda" disabled>🔍 EDA</button>
-      <button class="nav-btn" onclick="switchTab('nlp')" id="btn-nlp" disabled>💬 NLP</button>
-      <button class="nav-btn" onclick="switchTab('clustering')" id="btn-clustering" disabled>🔮 Clustering</button>
-      <button class="nav-btn" onclick="switchTab('risk')" id="btn-risk" disabled>⚠️ Complejidad</button>
-      <button class="nav-btn" onclick="switchTab('mitigation')" id="btn-mitigation" disabled>🛡️ Mitigación</button>
+    <nav aria-label="Secciones de la plataforma">
+      <button class="nav-btn active" onclick="switchTab('upload')" id="btn-upload">Inicio</button>
+      <button class="nav-btn" onclick="switchTab('overview')" id="btn-overview" disabled>Visión general</button>
+      <button class="nav-btn" onclick="switchTab('eda')" id="btn-eda" disabled>Exploración</button>
+      <button class="nav-btn" onclick="switchTab('nlp')" id="btn-nlp" disabled>Narrativas</button>
+      <button class="nav-btn" onclick="switchTab('clustering')" id="btn-clustering" disabled>Perfiles</button>
+      <button class="nav-btn" onclick="switchTab('risk')" id="btn-risk" disabled>Complejidad</button>
+      <button class="nav-btn" onclick="switchTab('mitigation')" id="btn-mitigation" disabled>Mitigación</button>
+      <button class="nav-btn" onclick="switchTab('about')" id="btn-about">Acerca de</button>
     </nav>
-    <div class="status-pill">
+    <div class="status-pill" role="status">
       <div class="status-dot" id="status-dot"></div>
       <span id="status-text">Sin datos</span>
     </div>
@@ -204,56 +288,81 @@
 </header>
 
 <main>
-  <!-- ── UPLOAD TAB ── -->
+  <!-- ── PORTADA ── -->
   <div class="tab-panel active" id="tab-upload">
-    <div>
-      <div class="upload-title">ASRS Human Error Analysis</div>
-      <div class="upload-sub">Análisis estático · 100% en el navegador · Soporte nativo para ASRS NASA</div>
-      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
-        <div class="drop-icon">📋</div>
-        <div class="drop-label"><strong>Arrastra tu CSV aquí</strong> o haz clic para seleccionar</div>
-        <div class="drop-hint">Soporta exportaciones directas de NASA ASRS DBOnline (.csv)</div>
-        <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('file-input').click()">Seleccionar archivo</button>
+    <div class="portada">
+      <div>
+        <div class="programa">Trabajo de grado de maestría · Universidad Nacional Abierta y a Distancia</div>
+        <h1>Modelo analítico de patrones de error humano en operaciones aeronáuticas a partir de reportes voluntarios del ASRS</h1>
+        <p class="bajada">Esta plataforma reproduce en el navegador el flujo analítico de la tesis: exploración de los reportes,
+          procesamiento de las narrativas, segmentación en perfiles operacionales, índice de complejidad y las dieciséis
+          estrategias de mitigación para el contexto colombiano, con su validación por expertos.</p>
       </div>
-      <input type="file" id="file-input" accept=".csv" />
-      <div id="progress-area" style="display:none">
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
-        <div class="processing-msg" id="progress-msg">Cargando...</div>
-      </div>
-      <div class="format-guide">
-        <h4>📌 Detección Inteligente Activada</h4>
-        <ul>
-          <li>Soporte automático para CSV con <strong>encabezados dobles de ASRS</strong> (Fila 1 categorías, Fila 2 columnas).</li>
-          <li>Reconocimiento de fechas en formato compacto <code>YYYYMM</code> (ej. 201601) y estándar.</li>
-          <li>Detección de <code>Anomaly</code>, <code>Human Factors</code>, <code>Flight Phase</code> y <code>Narrative</code>.</li>
-          <li>Exclusión automática de códigos temporales de los gráficos categóricos.</li>
-        </ul>
+      <div class="acciones">
+        <h2>Empezar el análisis</h2>
+        <p>Carga el corpus de la tesis (1.003 reportes ASRS de carga aérea, julio de 2012 a enero de 2025) o tu propia exportación de ASRS DBOnline.</p>
+        <button class="btn-principal" id="btn-corpus" onclick="cargarCorpusTesis()">Cargar el corpus de la tesis</button>
+        <div class="o-bien">o bien</div>
+        <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Seleccionar un archivo CSV propio"
+             onclick="document.getElementById('file-input').click()"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('file-input').click()}">
+          <div class="drop-label"><strong>Arrastra un CSV</strong> o haz clic para elegirlo</div>
+          <div class="drop-hint">Exportación de NASA ASRS DBOnline, con encabezado doble</div>
+        </div>
+        <button class="btn-upload" type="button" tabindex="-1"></button>
+        <input type="file" id="file-input" accept=".csv" />
+        <div id="progress-area" style="display:none">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+          <div class="processing-msg" id="progress-msg" aria-live="polite">Cargando...</div>
+        </div>
       </div>
     </div>
+
+    <div class="strip" aria-label="Ficha de la tesis">
+      <div class="cabeza"><div class="campo">Autor</div><div class="valor">Cristhian Alexander Rodríguez Santanilla<small>Aspirante a magíster</small></div></div>
+      <div><div class="campo">Director</div><div class="valor">Andrés Felipe Solis Pino<small>UNAD</small></div></div>
+      <div><div class="campo">Programa</div><div class="valor">Maestría en Ciencia de Datos y Analítica<small>ECBTI</small></div></div>
+      <div><div class="campo">Corpus</div><div class="valor">1.003 reportes ASRS<small>Jul. 2012 a ene. 2025</small></div></div>
+      <div><div class="campo">Año</div><div class="valor">2026<small>Sustentación en diciembre</small></div></div>
+    </div>
+
+    <section class="recorrido" aria-labelledby="t-recorrido">
+      <h2 id="t-recorrido">Recorrido del análisis, en el orden de la tesis</h2>
+      <ol class="pasos">
+        <li><b>Visión general</b>Composición del corpus: anomalías, factores humanos y fases.<span>Capítulo 4</span></li>
+        <li><b>Exploración</b>Distribuciones y serie temporal de reportes.<span>Apartado 5.2</span></li>
+        <li><b>Narrativas</b>Términos TF-IDF y bigramas de los relatos.<span>Apartado 5.4</span></li>
+        <li><b>Perfiles</b>Fusión de texto y estructura, k-means++ con K = 6.<span>Apartado 5.5</span></li>
+        <li><b>Complejidad</b>Índice de complejidad del reporte (ICR).<span>Apartados 5.7 y 5.8</span></li>
+        <li><b>Mitigación</b>Dieciséis estrategias y su validación con expertos.<span>Capítulo 7</span></li>
+      </ol>
+    </section>
   </div>
 
   <!-- ── OVERVIEW TAB ── -->
   <div class="tab-panel" id="tab-overview">
     <div class="section-header">
-      <h2>Visión General</h2>
+      <div><h2>Visión general</h2>
       <p id="overview-sub">Resumen del dataset cargado</p>
     </div>
+      <span class="ref-tesis">Tesis, capítulo 4</span>
+    </div>
     <div class="kpi-grid" id="kpi-grid"></div>
-    <div class="charts-grid">
+    <div class="charts-grid dos">
       <div class="chart-box">
-        <h3>Top Anomalías</h3>
+        <h3>Anomalías más frecuentes</h3>
         <div class="chart-wrap"><canvas id="chart-anomaly"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Factores Humanos</h3>
+        <h3>Factores humanos</h3>
         <div class="chart-wrap"><canvas id="chart-hf"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Fase de Vuelo</h3>
+        <h3>Fase de vuelo</h3>
         <div class="chart-wrap"><canvas id="chart-phase"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Distribución Categórica Relevante</h3>
+        <h3 id="t-cat">Variable categórica más relevante</h3>
         <div class="chart-wrap"><canvas id="chart-cat"></canvas></div>
       </div>
     </div>
@@ -262,8 +371,10 @@
   <!-- ── EDA TAB ── -->
   <div class="tab-panel" id="tab-eda">
     <div class="section-header">
-      <h2>Análisis Exploratorio (EDA)</h2>
-      <p>Distribuciones de variables y evolución en el tiempo</p>
+      <div><h2>Análisis exploratorio</h2>
+      <p>Distribución de las variables estructuradas y evolución del número de reportes en el tiempo.</p>
+    </div>
+      <span class="ref-tesis">Tesis, apartado 5.2</span>
     </div>
     <div class="method-note">
       <strong>Lectura de la serie temporal.</strong> El conteo de reportes refleja el volumen de
@@ -272,7 +383,7 @@
       serie no debe interpretarse como mejora de la seguridad.</em>
     </div>
     <div class="chart-box" style="margin-bottom:1.25rem">
-      <h3>Reportes por Período</h3>
+      <h3>Reportes por período</h3>
       <div class="chart-wrap-lg"><canvas id="chart-timeline"></canvas></div>
     </div>
     <div class="charts-grid" id="eda-charts"></div>
@@ -281,16 +392,18 @@
   <!-- ── NLP TAB ── -->
   <div class="tab-panel" id="tab-nlp">
     <div class="section-header">
-      <h2>Análisis de Lenguaje Natural</h2>
-      <p>Extracción de términos clave y co-ocurrencias en narrativas ASRS</p>
+      <div><h2>Narrativas de los reportes</h2>
+      <p>Términos con mayor peso TF-IDF y bigramas más frecuentes en las narrativas de los reportes.</p>
+    </div>
+      <span class="ref-tesis">Tesis, apartado 5.4</span>
     </div>
     <div class="charts-grid">
       <div class="chart-box">
-        <h3>Términos Clave — TF-IDF (Top 20)</h3>
+        <h3>Veinte términos con mayor peso TF-IDF</h3>
         <div class="chart-wrap-xl"><canvas id="chart-tfidf"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Bigramas Frecuentes (Top 15)</h3>
+        <h3>Quince bigramas más frecuentes</h3>
         <div class="chart-wrap-xl"><canvas id="chart-bigrams"></canvas></div>
       </div>
     </div>
@@ -299,12 +412,14 @@
   <!-- ── CLUSTERING TAB ── -->
   <div class="tab-panel" id="tab-clustering">
     <div class="section-header">
-      <h2>Clustering de Reportes</h2>
-      <p>Fusión de variables estructuradas y texto (pesos iguales) → k-means++ (K = 6, 50 reinicios), como en el apartado 5.5</p>
+      <div><h2>Perfiles operacionales</h2>
+      <p>Fusión con pesos iguales de las variables estructuradas y el texto, segmentada con k-means++ (K = 6, 50 reinicios), como en la tesis.</p>
+    </div>
+      <span class="ref-tesis">Tesis, apartado 5.5</span>
     </div>
     <div class="method-note" id="cluster-meta"></div>
     <div class="chart-box" style="margin-bottom:1.25rem">
-      <h3>Mapa de Clusters (proyección 2D del espacio latente)</h3>
+      <h3>Mapa de perfiles en dos componentes del espacio latente</h3>
       <div class="chart-wrap-xl"><canvas id="chart-cluster-scatter"></canvas></div>
     </div>
     <div class="cluster-grid" id="cluster-info"></div>
@@ -313,22 +428,24 @@
   <!-- ── RISK TAB ── -->
   <div class="tab-panel" id="tab-risk">
     <div class="section-header">
-      <h2>Complejidad del Reporte</h2>
-      <p>Índice de Complejidad del Reporte (ICR) sin el componente de factores humanos — no es una medida de riesgo</p>
+      <div><h2>Complejidad del reporte</h2>
+      <p>Índice de complejidad del reporte (ICR) sin el componente de factores humanos. Ordena reportes para revisión; no mide riesgo.</p>
+    </div>
+      <span class="ref-tesis">Tesis, apartados 5.7 y 5.8</span>
     </div>
     <div class="method-note" id="risk-meta"></div>
     <div class="charts-grid" style="margin-bottom:1.25rem">
       <div class="chart-box">
-        <h3>Distribución de Niveles de Complejidad</h3>
+        <h3>Reportes por nivel de complejidad</h3>
         <div class="chart-wrap"><canvas id="chart-risk-dist"></canvas></div>
       </div>
       <div class="chart-box">
-        <h3>Contribución Media de cada Componente al ICR (puntos)</h3>
+        <h3>Contribución media de cada componente al ICR, en puntos</h3>
         <div class="chart-wrap"><canvas id="chart-risk-factors"></canvas></div>
       </div>
     </div>
     <div class="chart-box">
-      <h3>Reportes de Complejidad Alta y Muy Alta (para revisión prioritaria)</h3>
+      <h3>Reportes de complejidad alta y muy alta, para revisión prioritaria</h3>
       <div class="table-wrap"><table id="risk-table"><thead><tr><th>#</th><th>Nivel</th><th>Score</th><th>Anomalías</th><th>Factores Humanos</th><th>Extracto Narrativo</th></tr></thead><tbody id="risk-tbody"></tbody></table></div>
     </div>
   </div>
@@ -336,17 +453,123 @@
   <!-- ── MITIGATION TAB ── -->
   <div class="tab-panel" id="tab-mitigation">
     <div class="section-header">
-      <h2>Estrategias de Mitigación</h2>
+      <div><h2>Estrategias de mitigación</h2>
       <p>Las dieciséis estrategias del Capítulo 7, sin orden de prioridad. La priorización corresponde al panel de expertos (apartado 7.5).</p>
     </div>
+      <span class="ref-tesis">Tesis, capítulo 7 y apartado 7.5</span>
+    </div>
+    <div class="mit-barra">
+      <div class="segmentado" role="group" aria-label="Orden de las estrategias">
+        <button type="button" id="ord-tesis" aria-pressed="true" onclick="ordenarMitigacion('tesis')">Orden de la tesis</button>
+        <button type="button" id="ord-panel" aria-pressed="false" onclick="ordenarMitigacion('panel')">Prioridad del panel</button>
+      </div>
+      <div class="leyenda-panel">
+        <span><span class="badge badge-green">Validada</span> V de Aiken ≥ 0,70 y límite inferior &gt; 0,50 en pertinencia y viabilidad</span>
+        <span><span class="badge" style="background:var(--rev-t);color:var(--rev)">Segunda ronda</span> no alcanzó el criterio (valor en naranja)</span>
+      </div>
+    </div>
+    <div class="method-note"><strong>Panel de expertos colombianos (apartado 7.5).</strong> Seis jueces del ámbito del mantenimiento aeronáutico,
+      con 10 a 12 años de experiencia, valoraron cada estrategia de 1 a 5. Se validaron once de las dieciséis (E6 a E16).
+      <em>La concordancia entre jueces sobre las estrategias fue débil (W de Kendall entre 0,12 y 0,20), por lo que el orden de prioridad es orientativo.</em></div>
     <div class="mit-grid" id="mit-grid"></div>
+  </div>
+
+  <!-- ── ACERCA DE ── -->
+  <div class="tab-panel" id="tab-about">
+    <div class="section-header">
+      <div><h2>Acerca de esta plataforma</h2>
+      <p>Qué hace, de dónde salen sus cifras y cómo usarla durante la revisión de la tesis.</p></div>
+      <span class="ref-tesis">Tesis, apéndice A</span>
+    </div>
+    <div class="acerca">
+      <div>
+        <section class="bloque">
+          <h3>Propósito</h3>
+          <p>La plataforma ejecuta en el navegador, sin servidor y sin enviar datos a terceros, la versión operativa del flujo
+            analítico de la tesis. Permite al jurado y a los interesados revisar los resultados con el mismo corpus, o aplicar el
+            procedimiento a otra exportación de ASRS DBOnline.</p>
+          <p>Los cálculos siguen la especificación del flujo reproducible publicado en el repositorio: separación de valores
+            múltiples por punto y coma, solo las narrativas como texto, fusión con pesos iguales del bloque estructurado y del
+            bloque textual, k-means++ con 50 reinicios y semilla fija, e ICR sin el componente de factores humanos.</p>
+        </section>
+        <section class="bloque">
+          <h3>Correspondencia con la tesis</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Sección de la plataforma</th><th>Qué muestra</th><th>En la tesis</th></tr></thead>
+            <tbody>
+              <tr><td>Visión general</td><td>Conteos de anomalías, factores humanos y fases</td><td>Capítulo 4</td></tr>
+              <tr><td>Exploración</td><td>Distribuciones y serie temporal</td><td>Apartado 5.2</td></tr>
+              <tr><td>Narrativas</td><td>TF-IDF y bigramas</td><td>Apartado 5.4</td></tr>
+              <tr><td>Perfiles</td><td>Seis perfiles en el espacio fusionado</td><td>Apartados 5.3 y 5.5, apéndice G</td></tr>
+              <tr><td>Complejidad</td><td>ICR, niveles y reportes prioritarios</td><td>Apartados 5.7 y 5.8</td></tr>
+              <tr><td>Mitigación</td><td>Estrategias y validación por expertos</td><td>Capítulo 7, apartado 7.5</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+        <section class="bloque">
+          <h3>Cómo usarla</h3>
+          <ol>
+            <li>En <b>Inicio</b>, pulsa «Cargar el corpus de la tesis». El procesamiento tarda unos segundos y las secciones se habilitan al terminar.</li>
+            <li>Recorre las secciones en el orden de la barra superior; cada una indica el apartado de la tesis al que corresponde.</li>
+            <li>Lee la nota informativa de cada sección: declara el modelo, los parámetros y la forma correcta de interpretar el gráfico.</li>
+            <li>Pasa el cursor sobre las barras y los puntos para ver los valores exactos.</li>
+            <li>En <b>Mitigación</b>, alterna entre el orden de la tesis y la prioridad asignada por el panel de expertos.</li>
+          </ol>
+        </section>
+        <section class="bloque">
+          <h3>Límites de interpretación</h3>
+          <ul>
+            <li>El corpus es un caso de estudio exploratorio de operaciones de carga aérea en Estados Unidos; no estima tasas de incidentes.</li>
+            <li>El ICR discrimina débilmente el desenlace severo (AUC = 0,57): ordena reportes por complejidad, no por riesgo.</li>
+            <li>La proyección en dos componentes del mapa de perfiles es orientativa; la distancia visual no es una medida de similitud.</li>
+            <li>Por rendimiento, el navegador usa un vocabulario TF-IDF reducido (1.500 términos frente a 3.240 en la tesis). Por eso la varianza retenida y la composición exacta de los grupos pueden diferir; las cifras de referencia son las de la tesis y el flujo reproducible.</li>
+          </ul>
+        </section>
+      </div>
+      <div>
+        <section class="bloque">
+          <h3>Ficha</h3>
+          <dl class="ficha">
+            <dt>Autor</dt><dd>Cristhian Alexander Rodríguez Santanilla</dd>
+            <dt>Director</dt><dd>Andrés Felipe Solis Pino</dd>
+            <dt>Programa</dt><dd>Maestría en Ciencia de Datos y Analítica</dd>
+            <dt>Escuela</dt><dd>Escuela de Ciencias Básicas, Tecnología e Ingeniería (ECBTI)</dd>
+            <dt>Universidad</dt><dd>Universidad Nacional Abierta y a Distancia (UNAD)</dd>
+            <dt>Metodología</dt><dd>CRISP-DM en seis fases</dd>
+            <dt>Fuente de datos</dt><dd>NASA Aviation Safety Reporting System (ASRS)</dd>
+            <dt>Versión de la plataforma</dt><dd>2.2, diciembre de 2026 (rediseño visual; los cálculos son los de la versión 2.1 descrita en la tesis)</dd>
+          </dl>
+          <a class="btn-sec" href="https://github.com/ingnelsonruiz/asrs-analysis" target="_blank" rel="noopener">Ver el código y el flujo reproducible en GitHub</a>
+        </section>
+        <section class="bloque">
+          <h3>Cómo citar</h3>
+          <p class="cita">Rodríguez Santanilla, C. A. (2026). <i>Modelo analítico de patrones de error humano en operaciones aeronáuticas
+            a partir de reportes voluntarios del ASRS y estrategias de mitigación para el contexto colombiano</i> [Trabajo de grado de
+            maestría, Universidad Nacional Abierta y a Distancia].</p>
+        </section>
+        <section class="bloque">
+          <h3>Privacidad</h3>
+          <p>El archivo se procesa por completo en tu navegador. La plataforma no guarda ni transmite los reportes. Los reportes ASRS
+            son públicos y están desidentificados en origen.</p>
+        </section>
+      </div>
+    </div>
   </div>
 </main>
 
+<footer>
+  <div class="pie">
+    <div class="marca"><img src="assets/logo_unad.png" alt="UNAD" width="143" height="26" /></div>
+    <p><b>Cristhian Alexander Rodríguez Santanilla</b>, Maestría en Ciencia de Datos y Analítica, ECBTI.
+      Director: Andrés Felipe Solis Pino. Datos: NASA ASRS, procesados localmente en el navegador.
+      <a href="https://github.com/ingnelsonruiz/asrs-analysis" target="_blank" rel="noopener">Repositorio</a></p>
+  </div>
+</footer>
+
 <script>
 
-const CAT_COLORS = ['#3b82f6','#0d9488','#d97706','#dc2626','#7c3aed','#f97316','#0891b2','#65a30d','#db2777','#9ca3af'];
-const CLUSTER_COLORS = ['#3b82f6','#0d9488','#d97706','#7c3aed','#dc2626','#db2777'];
+const CAT_COLORS = ['#14365A','#E8A317','#1F7A75','#B4472F','#5E5A8F','#3F87C4','#8A6D3B','#6E8B3D','#A64D79','#8E99A8'];
+const CLUSTER_COLORS = ['#14365A','#D4920B','#1F7A75','#5E5A8F','#B4472F','#3F87C4'];
 
 const STOPWORDS = new Set([
   'a','an','the','and','or','but','in','on','at','to','for','of','with','by','from','as',
@@ -1187,11 +1410,11 @@ function destroyChart(id) {
   if (S.charts[id]) { S.charts[id].destroy(); delete S.charts[id]; }
 }
 
-function baseFont() { return { family: 'Inter', size: 11 }; }
+function baseFont() { return { family: "'IBM Plex Sans', system-ui, sans-serif", size: 11 }; }
 
 function baseTooltip() {
   return {
-    backgroundColor: '#1f2937',
+    backgroundColor: '#0B1F33',
     titleColor: '#f9fafb',
     bodyColor: '#d1d5db',
     padding: 10,
@@ -1221,11 +1444,11 @@ function makeHBar(id, labels, values, color='#3b82f6') {
       responsive:true, maintainAspectRatio:false,
       plugins: {
         legend:{ display:false },
-        tooltip:{ ...baseTooltip(), callbacks:{ label: ctx => ` ${ctx.raw.toLocaleString('es-CO')}` } }
+        tooltip:{ ...baseTooltip(), callbacks:{ title: items => items[0].label, label: ctx => ` ${ctx.raw.toLocaleString('es-CO')} reportes` } }
       },
       scales:{
-        x:{ grid:{color:'#f3f4f6'}, ticks:{font:baseFont(), color:'#6b7280'}, border:{display:false} },
-        y:{ grid:{display:false}, ticks:{font:{...baseFont(),size:10}, color:'#374151'}, border:{display:false} }
+        x:{ grid:{color:'#EEF2F6'}, ticks:{font:baseFont(), color:'#6b7280'}, border:{display:false} },
+        y:{ grid:{display:false}, ticks:{font:{...baseFont(),size:10.5}, color:'#333C48', callback:function(v){ const t=String(this.getLabelForValue(v)); return t.length>34 ? t.slice(0,33)+'…' : t; }}, border:{display:false} }
       }
     }
   });
@@ -1277,7 +1500,7 @@ function makeLine(id, labels, values, color='#3b82f6') {
       },
       scales:{
         x:{ grid:{display:false}, ticks:{font:{...baseFont(),size:10}, color:'#6b7280', maxRotation:45}, border:{display:false} },
-        y:{ grid:{color:'#f3f4f6'}, ticks:{font:baseFont(), color:'#6b7280'}, border:{display:false} }
+        y:{ grid:{color:'#EEF2F6'}, ticks:{font:baseFont(), color:'#6b7280'}, border:{display:false} }
       }
     }
   });
@@ -1298,8 +1521,8 @@ function makeScatter(id, datasets, axisTitles) {
         tooltip:{ ...baseTooltip(), callbacks:{ label: ctx => `Cluster ${ctx.datasetIndex+1}` } }
       },
       scales:{
-        x:{ grid:{color:'#f3f4f6'}, ticks:{font:baseFont(),color:'#6b7280'}, title:{display:true,text:(axisTitles&&axisTitles[0])||'PC1',font:baseFont(),color:'#9ca3af'}, border:{display:false} },
-        y:{ grid:{color:'#f3f4f6'}, ticks:{font:baseFont(),color:'#6b7280'}, title:{display:true,text:(axisTitles&&axisTitles[1])||'PC2',font:baseFont(),color:'#9ca3af'}, border:{display:false} }
+        x:{ grid:{color:'#EEF2F6'}, ticks:{font:baseFont(),color:'#6b7280'}, title:{display:true,text:(axisTitles&&axisTitles[0])||'PC1',font:baseFont(),color:'#9ca3af'}, border:{display:false} },
+        y:{ grid:{color:'#EEF2F6'}, ticks:{font:baseFont(),color:'#6b7280'}, title:{display:true,text:(axisTitles&&axisTitles[1])||'PC2',font:baseFont(),color:'#9ca3af'}, border:{display:false} }
       }
     }
   });
@@ -1310,30 +1533,31 @@ function renderOverview() {
   const { N, dateRange, anomaly, hf, phase, topCat } = S.computed.overview;
 
   document.getElementById('kpi-grid').innerHTML = `
-    <div class="card"><div class="card-title">Total Reportes</div><div class="card-value">${N.toLocaleString('es-CO')}</div><div class="card-sub">registros en el dataset</div></div>
-    <div class="card"><div class="card-title">Rango Temporal</div><div class="card-value" style="font-size:1.1rem;padding-top:.4rem">${dateRange}</div></div>
-    <div class="card"><div class="card-title">Tipos de Anomalía</div><div class="card-value">${anomaly.length}</div><div class="card-sub">categorías detectadas</div></div>
-    <div class="card"><div class="card-title">Factores Humanos</div><div class="card-value">${hf.length}</div><div class="card-sub">tipos identificados</div></div>
-    <div class="card"><div class="card-title">Columnas Analizadas</div><div class="card-value">${S.cols.anomaly.length + S.cols.hf.length + S.cols.phase.length + S.cols.categorical.length}</div><div class="card-sub">dimensiones exploradas</div></div>
+    <div class="card"><div class="card-title">Reportes analizados</div><div class="card-value">${N.toLocaleString('es-CO')}</div><div class="card-sub">reportes en el corpus cargado</div></div>
+    <div class="card"><div class="card-title">Período de los eventos</div><div class="card-value" style="font-size:1.25rem;line-height:1.25;padding-top:.2rem">${dateRange}</div></div>
+    <div class="card"><div class="card-title">Tipos de anomalía</div><div class="card-value">${anomaly.length}</div><div class="card-sub">categorías detectadas</div></div>
+    <div class="card"><div class="card-title">Factores humanos</div><div class="card-value">${hf.length}</div><div class="card-sub">tipos identificados</div></div>
+    <div class="card"><div class="card-title">Columnas analizadas</div><div class="card-value">${S.cols.anomaly.length + S.cols.hf.length + S.cols.phase.length + S.cols.categorical.length}</div><div class="card-sub">dimensiones exploradas</div></div>
   `;
   document.getElementById('overview-sub').textContent = `${N.toLocaleString('es-CO')} registros · ${dateRange}`;
 
   if (anomaly.length) {
     const top = topN(anomaly, 10);
-    makeHBar('chart-anomaly', top.map(([k])=>k), top.map(([,v])=>v), '#3b82f6');
+    makeHBar('chart-anomaly', top.map(([k])=>k), top.map(([,v])=>v), '#14365A');
   }
 
   if (hf.length) {
     const top = topN(hf, 10);
-    makeHBar('chart-hf', top.map(([k])=>k), top.map(([,v])=>v), '#0d9488');
+    makeHBar('chart-hf', top.map(([k])=>k), top.map(([,v])=>v), '#1F7A75');
   }
 
   if (phase.length) {
     const top = topN(phase, 10);
-    makeHBar('chart-phase', top.map(([k])=>k), top.map(([,v])=>v), '#d97706');
+    makeHBar('chart-phase', top.map(([k])=>k), top.map(([,v])=>v), '#D4920B');
   }
 
   if (topCat && topCat.counts.length) {
+    const tc = document.getElementById('t-cat'); if (tc) tc.textContent = /time|hour|local/i.test(topCat.col) ? 'Franja horaria local del evento' : `Distribución de ${topCat.col}`;
     const top = topN(topCat.counts, 8);
     makePie('chart-cat', top.map(([k])=>k), top.map(([,v])=>v), CAT_COLORS);
   } else if (anomaly.length) {
@@ -1346,7 +1570,7 @@ function renderEDA() {
   const { timeline, distros } = S.computed.eda;
 
   if (timeline.length) {
-    makeLine('chart-timeline', timeline.map(([k])=>k), timeline.map(([,v])=>v), '#3b82f6');
+    makeLine('chart-timeline', timeline.map(([k])=>k), timeline.map(([,v])=>v), '#14365A');
   }
 
   const container = document.getElementById('eda-charts');
@@ -1377,7 +1601,7 @@ function renderNLP() {
         labels: keywords.map(k=>k.term),
         datasets:[{
           data: keywords.map(k=>parseFloat(k.score.toFixed(4))),
-          backgroundColor: keywords.map((_,i) => `hsl(${210 + i*8},70%,${50+i*1.5}%)`),
+          backgroundColor: keywords.map((_,i) => i < 5 ? '#14365A' : (i < 12 ? '#3F6E9E' : '#8FA9C6')),
           borderRadius:4, barPercentage:0.75
         }]
       },
@@ -1385,7 +1609,7 @@ function renderNLP() {
         indexAxis:'y', responsive:true, maintainAspectRatio:false,
         plugins:{legend:{display:false}, tooltip:{...baseTooltip(), callbacks:{label:ctx=>` TF-IDF: ${ctx.raw.toFixed(4)}`}}},
         scales:{
-          x:{grid:{color:'#f3f4f6'},ticks:{font:baseFont(),color:'#6b7280'},border:{display:false}},
+          x:{grid:{color:'#EEF2F6'},ticks:{font:baseFont(),color:'#6b7280'},border:{display:false}},
           y:{grid:{display:false},ticks:{font:{...baseFont(),size:10},color:'#374151'},border:{display:false}}
         }
       }
@@ -1393,7 +1617,7 @@ function renderNLP() {
   }
 
   if (bigrams.length) {
-    makeHBar('chart-bigrams', bigrams.map(b=>b.term), bigrams.map(b=>b.count), '#7c3aed');
+    makeHBar('chart-bigrams', bigrams.map(b=>b.term), bigrams.map(b=>b.count), '#5E5A8F');
   }
 }
 
@@ -1405,7 +1629,7 @@ function renderClustering() {
   const pct = v => (v*100).toFixed(1).replace('.',',');
 
   const datasets = Array.from({length:K}, (_, ci) => ({
-    label: `Cluster ${ci+1}`,
+    label: `Grupo ${ci+1}`,
     data: points2D
       .filter((_,i) => assignments[i] === ci)
       .map(p => ({ x: p.x, y: p.y })),
@@ -1434,7 +1658,7 @@ function renderClustering() {
   const container = document.getElementById('cluster-info');
   container.innerHTML = clusterLabels.map((terms, ci) => `
     <div class="cluster-card" style="border-left:3px solid ${CLUSTER_COLORS[ci]}">
-      <h4 style="color:${CLUSTER_COLORS[ci]}">Cluster ${ci+1} <span style="color:#9ca3af;font-weight:400">(${sizes[ci]} reportes)</span></h4>
+      <h4 style="color:${CLUSTER_COLORS[ci]}">Grupo ${ci+1} <span style="color:#8E99A8;font-weight:400">(${sizes[ci]} reportes)</span></h4>
       <div class="terms">${terms}</div>
     </div>
   `).join('');
@@ -1458,19 +1682,19 @@ function renderRisk() {
   makePie('chart-risk-dist',
     lvlLabels.map((l,i) => `${l} (${dist[levels[i]]})`),
     levels.map(l => dist[l]),
-    ['#16a34a','#d97706','#dc2626','#7f1d1d']
+    ['#7FA8C9','#E8A317','#B4472F','#5A1E12']
   );
 
   if (riskFactors.length) {
     const top = riskFactors.slice(0,12);
-    makeHBar('chart-risk-factors', top.map(r=>r.label), top.map(r=>r.value), '#1e3a5f');
+    makeHBar('chart-risk-factors', top.map(r=>r.label), top.map(r=>r.value), '#14365A');
   }
 
   const levelBadge = {
     LOW:'<span class="badge badge-green">Bajo</span>',
     MEDIUM:'<span class="badge badge-amber">Medio</span>',
     HIGH:'<span class="badge badge-red">Alto</span>',
-    CRITICAL:'<span class="badge badge-red" style="background:#7f1d1d;color:#fff">Muy alto</span>'
+    CRITICAL:'<span class="badge badge-red" style="background:#5A1E12;color:#fff">Muy alto</span>'
   };
 
   const tbody = document.getElementById('risk-tbody');
@@ -1479,24 +1703,50 @@ function renderRisk() {
     const narr = S.cols.narrative ? (nc.map(c=>s.row[c]||'').join(' ').trim().slice(0,120)+'…') : 'N/D';
     const anomalies = [...rowCategories(s.row, S.cols.anomaly)].slice(0,3).join('; ') || '—';
     const hfs = [...rowCategories(s.row, S.cols.hf)].slice(0,3).join('; ') || '—';
-    return `<tr><td>${i+1}</td><td>${levelBadge[s.level]||s.level}</td><td style="font-family:var(--mono);font-size:.8rem">${s.score}</td><td style="font-size:.78rem">${anomalies}</td><td style="font-size:.78rem">${hfs}</td><td style="font-size:.78rem;color:#6b7280">${narr}</td></tr>`;
+    return `<tr><td>${i+1}</td><td>${levelBadge[s.level]||s.level}</td><td style="font-weight:600">${s.score}</td><td style="font-size:.78rem">${anomalies}</td><td style="font-size:.78rem">${hfs}</td><td style="font-size:.78rem;color:#6b7280">${narr}</td></tr>`;
   }).join('');
 }
 
+// Resultados reales del panel de expertos (apartado 7.5, seis jueces). V de Aiken por criterio,
+// decisión (ok = validada; rev = segunda ronda) y orden por la mediana y media de prioridad.
+const PANEL_75 = {"P1":{"dec":"ok","V":{"Correspondencia":0.958}},"P2":{"dec":"ok","V":{"Correspondencia":0.792}},"P3":{"dec":"rev","V":{"Correspondencia":0.625}},"P4":{"dec":"ok","V":{"Correspondencia":0.708}},"P5":{"dec":"rev","V":{"Correspondencia":0.542}},"P6":{"dec":"ok","V":{"Correspondencia":0.708}},"E1":{"dec":"rev","V":{"Pertinencia":0.583,"Viabilidad":0.667,"Prioridad":0.667},"ord":13},"E2":{"dec":"rev","V":{"Pertinencia":0.75,"Viabilidad":0.667,"Prioridad":0.667},"ord":14},"E3":{"dec":"rev","V":{"Pertinencia":0.667,"Viabilidad":0.583,"Prioridad":0.708},"ord":8},"E4":{"dec":"rev","V":{"Pertinencia":0.667,"Viabilidad":0.625,"Prioridad":0.667},"ord":15},"E5":{"dec":"rev","V":{"Pertinencia":0.708,"Viabilidad":0.667,"Prioridad":0.75},"ord":5},"E6":{"dec":"ok","V":{"Pertinencia":0.833,"Viabilidad":0.708,"Prioridad":0.75},"ord":6},"E7":{"dec":"ok","V":{"Pertinencia":0.792,"Viabilidad":0.75,"Prioridad":0.833},"ord":1},"E8":{"dec":"ok","V":{"Pertinencia":0.75,"Viabilidad":0.75,"Prioridad":0.792},"ord":3},"E9":{"dec":"ok","V":{"Pertinencia":0.75,"Viabilidad":0.792,"Prioridad":0.708},"ord":9},"E10":{"dec":"ok","V":{"Pertinencia":0.75,"Viabilidad":0.792,"Prioridad":0.833},"ord":2},"E11":{"dec":"ok","V":{"Pertinencia":0.75,"Viabilidad":0.75,"Prioridad":0.792},"ord":4},"E12":{"dec":"ok","V":{"Pertinencia":0.75,"Viabilidad":0.75,"Prioridad":0.708},"ord":10},"E13":{"dec":"ok","V":{"Pertinencia":0.792,"Viabilidad":0.792,"Prioridad":0.75},"ord":7},"E14":{"dec":"ok","V":{"Pertinencia":0.792,"Viabilidad":0.792,"Prioridad":0.708},"ord":11},"E15":{"dec":"ok","V":{"Pertinencia":0.708,"Viabilidad":0.708,"Prioridad":0.625},"ord":16},"E16":{"dec":"ok","V":{"Pertinencia":0.833,"Viabilidad":0.708,"Prioridad":0.708},"ord":12}};
+let ORDEN_MIT = 'tesis';
+
 function renderMitigation() {
-  const cards = S.computed.mitigation;
-  const colorClass = { blue:'', amber:'amber', teal:'teal', red:'red', purple:'purple' };
-  document.getElementById('mit-grid').innerHTML = cards.map(c => `
-    <div class="mit-card ${colorClass[c.color]||''}">
-      <h3>${c.icon} ${c.key}</h3>
+  const cards = S.computed.mitigation.map(c => {
+    const id = c.key.split('.')[0];
+    return { ...c, id, nombre: c.key.slice(id.length + 2), panel: PANEL_75[id] };
+  });
+  if (ORDEN_MIT === 'panel') cards.sort((a, b) => (a.panel?.ord ?? 99) - (b.panel?.ord ?? 99));
+  const f = v => v == null ? '—' : v.toFixed(2).replace('.', ',');
+  const celda = (nombre, v, marca = true) => `<div>${nombre}<b class="${marca && v != null && v < 0.70 ? 'bajo' : ''}">${f(v)}</b></div>`;
+  document.getElementById('mit-grid').innerHTML = cards.map(c => {
+    const p = c.panel;
+    const insignia = !p ? '' : p.dec === 'ok'
+      ? '<span class="badge badge-green">Validada</span>'
+      : '<span class="badge" style="background:var(--rev-t);color:var(--rev)">Segunda ronda</span>';
+    return `
+    <article class="mit-card">
+      <div class="mit-top">
+        <div><span class="mit-id">${c.id}</span> ${insignia}<h3>${c.nombre}</h3></div>
+        ${p && p.ord ? `<div class="orden">Prioridad<b>${p.ord}</b>de 16</div>` : ''}
+      </div>
       <p>${c.description}</p>
-      <ul>${c.recs.map(r => `<li>${r}</li>`).join('')}</ul>
-    </div>
-  `).join('');
+      <div class="respaldo">${c.recs.join(' ')}</div>
+      ${p ? `<div class="valores">${celda('Pertinencia', p.V.Pertinencia)}${celda('Viabilidad', p.V.Viabilidad)}${celda('Prioridad', p.V.Prioridad, false)}</div>` : ''}
+    </article>`;
+  }).join('');
+}
+
+function ordenarMitigacion(modo) {
+  ORDEN_MIT = modo;
+  document.getElementById('ord-tesis').setAttribute('aria-pressed', modo === 'tesis');
+  document.getElementById('ord-panel').setAttribute('aria-pressed', modo === 'panel');
+  renderMitigation();
 }
 
 
-const TABS = ['upload','overview','eda','nlp','clustering','risk','mitigation'];
+const TABS = ['upload','overview','eda','nlp','clustering','risk','mitigation','about'];
 
 function switchTab(tab) {
   TABS.forEach(t => {
@@ -1506,7 +1756,9 @@ function switchTab(tab) {
   });
   document.getElementById(`tab-${tab}`).classList.add('active');
   const btn = document.getElementById(`btn-${tab}`);
-  if (btn) btn.classList.add('active');
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
+  TABS.forEach(t => { if (t !== tab) { const b = document.getElementById(`btn-${t}`); if (b) b.removeAttribute('aria-current'); } });
+  window.scrollTo({ top: 0 });
 
   if (tab === 'overview' && S.computed.overview) renderOverview();
   if (tab === 'eda' && S.computed.eda) renderEDA();
@@ -1517,7 +1769,7 @@ function switchTab(tab) {
 }
 
 function unlockTabs() {
-  TABS.slice(1).forEach(t => {
+  TABS.slice(1, 7).forEach(t => {
     const btn = document.getElementById(`btn-${t}`);
     if (btn) btn.disabled = false;
   });
@@ -1572,20 +1824,22 @@ async function processCSV(data, headers) {
   await tick();
   computeMitigation();
 
-  setProgress(100, '¡Listo!');
+  setProgress(100, 'Análisis completo.');
+  const bc = document.getElementById('btn-corpus'); if (bc) { bc.disabled = false; bc.textContent = 'Volver a cargar el corpus de la tesis'; }
   unlockTabs();
   setStatus(`${data.length.toLocaleString('es-CO')} registros cargados`, 'ready');
 
   setTimeout(() => switchTab('overview'), 400);
 }
 
-function handleFile(file) {
-  if (!file) return;
+function handleFile(file, url) {
+  if (!file && !url) return;
   setStatus('Leyendo CSV...', 'loading');
   document.getElementById('progress-area').style.display = 'block';
-  setProgress(5, `Leyendo ${file.name}...`);
+  setProgress(5, url ? 'Descargando el corpus de la tesis...' : `Leyendo ${file.name}...`);
 
-  Papa.parse(file, {
+  Papa.parse(url || file, {
+    download: !!url,
     header: false,
     skipEmptyLines: true,
     complete: function(results) {
@@ -1639,7 +1893,8 @@ function handleFile(file) {
     },
     error: function(err) {
       setStatus('Error al leer CSV', 'none');
-      alert('Error: ' + err.message);
+      setProgress(0, 'No se pudo leer el archivo: ' + err.message + '. Revisa que sea una exportación CSV de ASRS DBOnline.');
+      const b = document.getElementById('btn-corpus'); if (b) b.disabled = false;
     }
   });
 }
@@ -1660,8 +1915,15 @@ document.getElementById('file-input').addEventListener('change', e => {
   if (file) handleFile(file);
 });
 
-Chart.defaults.font.family = 'Inter';
-Chart.defaults.color = '#6b7280';
+Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
+Chart.defaults.color = '#5B6675';
+Chart.defaults.borderColor = '#EEF2F6';
+function cargarCorpusTesis() {
+  const b = document.getElementById('btn-corpus');
+  b.disabled = true; b.textContent = 'Procesando el corpus...';
+  handleFile(null, 'ASRS_DBOnline.csv');
+}
+
 setStatus('Sin datos', 'none');
 console.log('ASRS Dynamic Parsing Analysis ready.');
 </script>

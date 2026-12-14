@@ -4,8 +4,10 @@ scipy==1.17.1
 scikit-learn==1.8.0
 statsmodels==0.15.0
 matplotlib==3.10.8
-gensim==4.4.0
+openpyxl
+python-docx
 nbformat
+nbclient
 jupyter
 pytest
 # Notebook 04 (BERTopic)
@@ -13,4 +15,4 @@ bertopic==0.17.4
 umap-learn==0.5.12
 hdbscan==0.8.44
 sentence-transformers
-tokenizers
+gensim==4.4.0

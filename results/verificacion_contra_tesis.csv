@@ -1,0 +1,301 @@
+notebook,tabla,cifra,obtenido,tesis,diferencia,estado
+01_preparacion_y_muestra,Tabla 2,Columnas de la exportación,126,126,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Registros,1003,1003,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Columnas vacías,46,46,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Variables con información,80,80,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Completitud global (%),45.2,45.3,0.09999999999999432,aproximada
+01_preparacion_y_muestra,Tabla 4,Registros duplicados,0,0,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,ACN repetidos,0,0,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,ACN mínimo,1322714,1322714,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Misión de carga (%),100.0,100.0,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Air Carrier (%),90.2,90.2,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Air Taxi (%),8.4,8.4,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Part 121 (%),86.9,86.9,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Part 135 (%),10.2,10.2,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Capitán (%),62.6,62.6,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Primer oficial (%),40.1,40.1,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Reportes de mantenimiento,36,36,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Detector de mantenimiento,44,44,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Palabras por narrativa (media),395.4,395.4,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Palabras por narrativa (mediana),298,298,0.0,exacta
+01_preparacion_y_muestra,Tabla 4,Palabras por narrativa (máximo),2051,2051,0.0,exacta
+01_preparacion_y_muestra,Capítulo 2,Reportes con narrativa del reportante 2,348,348,0.0,exacta
+01_preparacion_y_muestra,Capítulo 2,Marcadores de desidentificación,2869,2869,0.0,exacta
+01_preparacion_y_muestra,Capítulo 2,Reportes con marcadores,509,509,0.0,exacta
+01_preparacion_y_muestra,Capítulo 2,Meses con registros,110,110,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation / Discrepancy - Procedural Published Material / Policy,766,766,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation / Discrepancy - Procedural Clearance,261,261,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation / Discrepancy - Procedural FAR,211,211,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,ATC Issue All Types,194,194,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Aircraft Equipment Problem Critical,173,173,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Aircraft Equipment Problem Less Severe,172,172,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation / Discrepancy - Procedural Hazardous Material Violation,146,146,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Inflight Event / Encounter CFTT / CFIT,94,94,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation / Discrepancy - Procedural Weight And Balance,87,87,0.0,exacta
+02_eda_campos_multivaluados,Tabla 5,Deviation - Track / Heading All Types,82,82,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Detector: Person Flight Crew,718,718,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Detector: Person Air Traffic Control,183,183,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Detector: Automation Aircraft Other Automation,106,106,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Detector: Person Maintenance,44,44,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Result: General Maintenance Action,224,224,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Result: Flight Crew Overcame Equipment Problem,186,186,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Result: Flight Crew Became Reoriented,183,183,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Result: Flight Crew Requested ATC Assistance / Clarification,180,180,0.0,exacta
+02_eda_campos_multivaluados,Tabla 6,Result: Air Traffic Control Provided Assistance,150,150,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Situational Awareness (reportes),601,601,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Situational Awareness (menciones),764,764,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Communication Breakdown (reportes),482,482,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Communication Breakdown (menciones),613,613,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Confusion (reportes),274,274,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Confusion (menciones),338,338,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Workload (reportes),233,233,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Workload (menciones),291,291,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Troubleshooting (reportes),208,208,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Troubleshooting (menciones),255,255,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Distraction (reportes),202,202,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Distraction (menciones),244,244,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Time Pressure (reportes),196,196,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Time Pressure (menciones),248,248,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Human-Machine Interface (reportes),143,143,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Human-Machine Interface (menciones),181,181,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Training / Qualification (reportes),114,114,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Training / Qualification (menciones),123,123,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Fatigue (reportes),44,44,0.0,exacta
+02_eda_campos_multivaluados,Tabla 7,Fatigue (menciones),62,62,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Parked,226,226,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Cruise,162,162,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Taxi,150,150,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Initial Approach,112,112,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Climb,91,91,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Final Approach,91,91,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Takeoff / Launch,77,77,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Descent,48,48,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Initial Climb,47,47,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Landing,41,41,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Unión de fases de tierra,369,369,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Unión de fases de vuelo,604,604,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Unión de fases críticas,458,458,0.0,exacta
+02_eda_campos_multivaluados,Tabla 8,Tierra y vuelo a la vez,17,17,0.0,exacta
+03_tfidf_lsa_k,Capítulo 4,Términos de la matriz TF-IDF,3240,3240,0.0,exacta
+03_tfidf_lsa_k,Capítulo 4,Vocabulario bruto,9349,9360,11.0,aproximada
+03_tfidf_lsa_k,Tabla 9,runway,0.0294,0.0294,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,approach,0.029,0.029,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,time,0.0253,0.0253,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,did,0.0247,0.0247,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,landing,0.0216,0.0217,9.99999999999994e-05,aproximada
+03_tfidf_lsa_k,Tabla 9,atc,0.0213,0.0213,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,altitude,0.0212,0.0213,9.99999999999994e-05,aproximada
+03_tfidf_lsa_k,Tabla 9,feet,0.0207,0.0207,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,maintenance,0.0205,0.0205,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,right,0.0195,0.0195,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,ramp,0.0192,0.0192,0.0,exacta
+03_tfidf_lsa_k,Tabla 9,left,0.0191,0.0191,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,dry ice,186,186,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,dangerous goods,163,163,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,visual approach,136,136,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,maintenance control,126,126,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,parking brake,123,123,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,final approach,123,123,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,missed approach,95,95,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,weight balance,95,95,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,priority handling,84,84,0.0,exacta
+03_tfidf_lsa_k,Tabla 10,ramp agent,83,83,0.0,exacta
+03_tfidf_lsa_k,Tabla 12,50 componentes: varianza (%),20.7,20.7,0.0,exacta
+03_tfidf_lsa_k,Tabla 12,50 componentes: ARI medio,0.651,0.605,0.04600000000000004,aproximada
+03_tfidf_lsa_k,Tabla 12,50 componentes: AMI,0.095,0.095,0.0,exacta
+03_tfidf_lsa_k,Tabla 12,100 componentes: varianza (%),31.6,31.6,0.0,exacta
+03_tfidf_lsa_k,Tabla 12,100 componentes: ARI medio,0.637,0.561,0.07599999999999996,aproximada
+03_tfidf_lsa_k,Tabla 12,100 componentes: AMI,0.091,0.104,0.012999999999999998,aproximada
+03_tfidf_lsa_k,Tabla 13,K=3 silueta,0.0665,0.0663,0.00020000000000000573,aproximada
+03_tfidf_lsa_k,Tabla 13,K=3 Calinski-Harabasz,57.0,57.0,0.0,exacta
+03_tfidf_lsa_k,Tabla 13,K=3 Davies-Bouldin,3.64,3.632,0.008000000000000007,aproximada
+03_tfidf_lsa_k,Tabla 13,K=4 silueta,0.0745,0.0747,0.00020000000000000573,aproximada
+03_tfidf_lsa_k,Tabla 13,K=4 Calinski-Harabasz,52.7,52.9,0.19999999999999574,aproximada
+03_tfidf_lsa_k,Tabla 13,K=4 Davies-Bouldin,3.34,3.33,0.009999999999999787,aproximada
+03_tfidf_lsa_k,Tabla 13,K=5 silueta,0.068,0.0683,0.0002999999999999947,aproximada
+03_tfidf_lsa_k,Tabla 13,K=5 Calinski-Harabasz,47.6,47.6,0.0,exacta
+03_tfidf_lsa_k,Tabla 13,K=5 Davies-Bouldin,3.418,3.432,0.01399999999999979,aproximada
+03_tfidf_lsa_k,Tabla 13,K=6 silueta,0.0693,0.0696,0.0002999999999999947,aproximada
+03_tfidf_lsa_k,Tabla 13,K=6 Calinski-Harabasz,44.3,44.2,0.09999999999999432,aproximada
+03_tfidf_lsa_k,Tabla 13,K=6 Davies-Bouldin,3.152,3.222,0.06999999999999984,aproximada
+03_tfidf_lsa_k,Tabla 13,K=7 silueta,0.0735,0.0738,0.0003000000000000086,aproximada
+03_tfidf_lsa_k,Tabla 13,K=7 Calinski-Harabasz,41.9,42.0,0.10000000000000142,aproximada
+03_tfidf_lsa_k,Tabla 13,K=7 Davies-Bouldin,3.161,3.175,0.01399999999999979,aproximada
+03_tfidf_lsa_k,Tabla 13,K=8 silueta,0.0755,0.0752,0.0002999999999999947,aproximada
+03_tfidf_lsa_k,Tabla 13,K=8 Calinski-Harabasz,39.7,39.9,0.19999999999999574,aproximada
+03_tfidf_lsa_k,Tabla 13,K=8 Davies-Bouldin,3.048,3.036,0.01200000000000001,aproximada
+05_ablacion_y_perfiles,Capítulo 5,Categorías del bloque estructurado,155,155,0.0,exacta
+05_ablacion_y_perfiles,Capítulo 5,Varianza retenida por la SVD (%),88.4,88.4,0.0,exacta
+05_ablacion_y_perfiles,Tabla 14,Solo variables estructuradas: ARI,0.672,0.589,0.08300000000000007,aproximada
+05_ablacion_y_perfiles,Tabla 14,Solo variables estructuradas: AMI,0.113,0.108,0.0050000000000000044,aproximada
+05_ablacion_y_perfiles,Tabla 14,Solo variables estructuradas: V de Cramér,0.321,0.32,0.0010000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 14,Solo texto (LSA): ARI,0.651,0.605,0.04600000000000004,aproximada
+05_ablacion_y_perfiles,Tabla 14,Solo texto (LSA): AMI,0.095,0.095,0.0,exacta
+05_ablacion_y_perfiles,Tabla 14,Solo texto (LSA): V de Cramér,0.322,0.323,0.0010000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50: ARI,0.817,0.783,0.03399999999999992,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50: AMI,0.14,0.145,0.004999999999999977,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50: V de Cramér,0.401,0.406,0.0050000000000000044,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 30/70: ARI,0.709,0.671,0.03799999999999992,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 30/70: AMI,0.126,0.135,0.009000000000000008,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 30/70: V de Cramér,0.377,0.395,0.018000000000000016,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 70/30: ARI,0.796,0.725,0.07100000000000006,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 70/30: AMI,0.112,0.111,0.0010000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 70/30: V de Cramér,0.336,0.33,0.006000000000000005,aproximada
+05_ablacion_y_perfiles,Tabla 14,Estructuradas sin anomalías: ARI,0.641,0.566,0.07500000000000007,aproximada
+05_ablacion_y_perfiles,Tabla 14,Estructuradas sin anomalías: AMI,0.03,0.03,0.0,exacta
+05_ablacion_y_perfiles,Tabla 14,Estructuradas sin anomalías: V de Cramér,0.134,0.134,0.0,exacta
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin anomalías: ARI,0.774,0.721,0.05300000000000005,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin anomalías: AMI,0.125,0.117,0.007999999999999993,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin anomalías: V de Cramér,0.363,0.36,0.0030000000000000027,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin factores humanos: ARI,0.727,0.694,0.03300000000000003,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin factores humanos: AMI,0.097,0.096,0.0010000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 14,Fusión 50/50 sin factores humanos: V de Cramér,0.317,0.313,0.0040000000000000036,aproximada
+05_ablacion_y_perfiles,Tabla 15,Tamaño P1,125,127,2.0,aproximada
+05_ablacion_y_perfiles,Tabla 15,Tamaño P2,151,154,3.0,aproximada
+05_ablacion_y_perfiles,Tabla 15,Tamaño P3,114,114,0.0,exacta
+05_ablacion_y_perfiles,Tabla 15,Tamaño P4,179,177,2.0,aproximada
+05_ablacion_y_perfiles,Tabla 15,Tamaño P5,263,265,2.0,aproximada
+05_ablacion_y_perfiles,Tabla 15,Tamaño P6,171,166,5.0,aproximada
+05_ablacion_y_perfiles,Tabla 16,ARI solo texto frente a fusión,0.47,0.471,0.0010000000000000009,aproximada
+05_ablacion_y_perfiles,Capítulo 5,ARI fusión sin factores humanos frente a final,0.699,0.707,0.008000000000000007,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Conciencia situacional,78.4,78.7,0.29999999999999716,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Ruptura de la comunicación,54.4,53.5,0.8999999999999986,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Confusión,36.0,36.2,0.20000000000000284,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Carga de trabajo,14.4,14.2,0.20000000000000107,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Diagnóstico de fallas,8.0,7.9,0.09999999999999964,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Distracción,26.4,26.8,0.40000000000000213,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Presión temporal,15.2,15.7,0.5,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Interfaz humano-máquina,4.0,3.9,0.10000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Formación y calificación,10.4,11.0,0.5999999999999996,aproximada
+05_ablacion_y_perfiles,Tabla 17,P1 · Fatiga,3.2,3.1,0.10000000000000009,aproximada
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P1 (%),15.2,15.7,0.5,aproximada
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P2 (%),2.6,2.6,0.0,exacta
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P3 (%),3.5,3.5,0.0,exacta
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P4 (%),38.0,38.4,0.3999999999999986,aproximada
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P5 (%),2.3,2.3,0.0,exacta
+05_ablacion_y_perfiles,Tabla 18,Desenlace estricto P6 (%),10.5,10.2,0.3000000000000007,aproximada
+05_ablacion_y_perfiles,Tabla 18,Kruskal-Wallis H,352.7,348.5,4.199999999999989,aproximada
+06_indice_y_asociaciones,Tabla 19,Corte 1 con FH,26.7,26.7,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Corte 2 con FH,38.1,38.1,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Corte 3 con FH,48.0,47.9,0.10000000000000142,aproximada
+06_indice_y_asociaciones,Tabla 19,Corte 1 sin FH,27.8,27.8,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Corte 2 sin FH,43.7,43.7,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Corte 3 sin FH,52.4,52.4,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Nivel Baja con FH,524,524,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Nivel Media con FH,294,294,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Nivel Alta con FH,134,135,1.0,aproximada
+06_indice_y_asociaciones,Tabla 19,Nivel Muy alta con FH,51,50,1.0,aproximada
+06_indice_y_asociaciones,Tabla 19,Nivel Baja sin FH,506,506,0.0,exacta
+06_indice_y_asociaciones,Tabla 19,Nivel Media sin FH,334,335,1.0,aproximada
+06_indice_y_asociaciones,Tabla 19,Nivel Alta sin FH,113,112,1.0,aproximada
+06_indice_y_asociaciones,Tabla 19,Nivel Muy alta sin FH,50,50,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Spearman entre variantes,0.92,0.92,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Desenlace severo estricto (n),119,119,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Índice con factores humanos,0.569,0.569,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Índice sin factores humanos,0.565,0.565,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,"Índice sin FH, con negaciones excluidas",0.566,0.566,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Componente: densidad de anomalías,0.5,0.5,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Componente: densidad de factores humanos,0.534,0.534,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Componente: criticidad de la fase,0.517,0.517,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Componente: severidad léxica,0.595,0.595,0.0,exacta
+06_indice_y_asociaciones,Tabla 20,Referencia: desenlace amplio,0.577,0.577,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Colisión: coincidencias,32,32,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Colisión: negadas,3,3,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Impacto: coincidencias,33,33,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Impacto: negadas,4,4,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Emergencia: coincidencias,91,91,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Emergencia: negadas,11,11,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Incursión: coincidencias,6,6,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Incursión: negadas,0,0,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Pérdida de control: coincidencias,1,1,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Pérdida de control: negadas,0,0,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Incendio (fire): coincidencias,239,239,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Incendio (fire): negadas,21,21,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Humo: coincidencias,79,79,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Humo: negadas,6,6,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Entrada en pérdida (stall): coincidencias,39,39,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Entrada en pérdida (stall): negadas,2,2,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Sistema anticolisión (TCAS): coincidencias,103,103,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Sistema anticolisión (TCAS): negadas,5,5,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Total de coincidencias,623,623,0.0,exacta
+06_indice_y_asociaciones,Tabla 21,Total negadas,52,52,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Conciencia situacional (con FH),2.04,2.04,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Conciencia situacional (sin FH),1.58,1.56,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 22,Ruptura de la comunicación (con FH),1.62,1.62,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Ruptura de la comunicación (sin FH),1.18,1.2,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 22,Confusión (con FH),3.88,3.88,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Confusión (sin FH),1.76,1.72,0.040000000000000036,aproximada
+06_indice_y_asociaciones,Tabla 22,Carga de trabajo (con FH),4.47,4.47,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Carga de trabajo (sin FH),2.25,2.2,0.04999999999999982,aproximada
+06_indice_y_asociaciones,Tabla 22,Diagnóstico de fallas (con FH),2.4,2.4,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Diagnóstico de fallas (sin FH),1.71,1.73,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 22,Distracción (con FH),2.87,2.87,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Distracción (sin FH),1.31,1.27,0.040000000000000036,aproximada
+06_indice_y_asociaciones,Tabla 22,Presión temporal (con FH),3.68,3.68,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Presión temporal (sin FH),1.55,1.5,0.050000000000000044,aproximada
+06_indice_y_asociaciones,Tabla 22,Interfaz humano-máquina (con FH),3.38,3.38,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Interfaz humano-máquina (sin FH),2.03,2.05,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 22,Formación y calificación (con FH),1.07,1.07,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Formación y calificación (sin FH),0.52,0.52,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Fatiga (con FH),3.28,3.28,0.0,exacta
+06_indice_y_asociaciones,Tabla 22,Fatiga (sin FH),1.77,1.56,0.20999999999999996,aproximada
+06_indice_y_asociaciones,Tabla 23,Conciencia situacional · Fisher OR,0.99,0.99,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Conciencia situacional · Firth OR,0.93,0.93,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Conciencia situacional · ICR sin FH OR,1.57,1.56,0.010000000000000009,aproximada
+06_indice_y_asociaciones,Tabla 23,Ruptura de la comunicación · Fisher OR,0.89,0.89,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Ruptura de la comunicación · Firth OR,0.78,0.78,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Ruptura de la comunicación · ICR sin FH OR,1.13,1.15,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 23,Confusión · Fisher OR,1.41,1.41,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Confusión · Firth OR,1.34,1.34,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Confusión · ICR sin FH OR,1.28,1.25,0.030000000000000027,aproximada
+06_indice_y_asociaciones,Tabla 23,Carga de trabajo · Fisher OR,0.82,0.82,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Carga de trabajo · Firth OR,0.72,0.72,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Carga de trabajo · ICR sin FH OR,2.08,2.06,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 23,Diagnóstico de fallas · Fisher OR,2.8,2.8,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Diagnóstico de fallas · Firth OR,2.89,2.88,0.010000000000000231,aproximada
+06_indice_y_asociaciones,Tabla 23,Diagnóstico de fallas · ICR sin FH OR,1.26,1.28,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 23,Distracción · Fisher OR,0.68,0.68,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Distracción · Firth OR,0.75,0.75,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Distracción · ICR sin FH OR,0.93,0.91,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 23,Presión temporal · Fisher OR,0.98,0.98,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Presión temporal · Firth OR,1.09,1.09,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Presión temporal · ICR sin FH OR,0.96,0.94,0.020000000000000018,aproximada
+06_indice_y_asociaciones,Tabla 23,Interfaz humano-máquina · Fisher OR,0.93,0.93,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Interfaz humano-máquina · Firth OR,0.75,0.75,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Interfaz humano-máquina · ICR sin FH OR,1.4,1.43,0.030000000000000027,aproximada
+06_indice_y_asociaciones,Tabla 23,Formación y calificación · Fisher OR,1.14,1.14,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Formación y calificación · Firth OR,1.39,1.39,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Formación y calificación · ICR sin FH OR,0.48,0.48,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Fatiga · Fisher OR,0.17,0.17,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Fatiga · Firth OR,0.2,0.2,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Fatiga · ICR sin FH OR,1.06,0.93,0.13,aproximada
+06_indice_y_asociaciones,Tabla 23,Carga de trabajo · ICR sin FH · p de Holm,0.008,0.01,0.002,aproximada
+06_indice_y_asociaciones,Tabla 23,Diagnóstico de fallas · Firth IC inferior,1.88,1.88,0.0,exacta
+06_indice_y_asociaciones,Tabla 23,Número de personas · Firth OR,1.72,1.72,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Diagnóstico de fallas con equipo crítico · OR,0.96,0.96,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Equipo crítico · OR,9.63,9.63,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Proporción base sin fatiga (%),12.3,12.3,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Potencia para la diferencia observada,0.53,0.51,0.020000000000000018,exacta
+06_indice_y_asociaciones,Capítulo 5,Proporción detectable con 80 % de potencia (%),29.5,29.8,0.3000000000000007,exacta
+06_indice_y_asociaciones,Tabla E1,Valores distintos de Result,33,33,0.0,exacta
+06_indice_y_asociaciones,Capítulo 5,Desenlace severo amplio (n),240,240,0.0,exacta
+07_panel_expertos,Tabla 28,"5 jueces, V = 0.7",0.481,0.481,0.0,exacta
+07_panel_expertos,Tabla 28,"5 jueces, V = 0.75",0.531,0.531,0.0,exacta
+07_panel_expertos,Tabla 28,"5 jueces, V = 0.8",0.584,0.584,0.0,exacta
+07_panel_expertos,Tabla 28,"6 jueces, V = 0.7",0.5,0.5,0.0,exacta
+07_panel_expertos,Tabla 28,"6 jueces, V = 0.75",0.551,0.551,0.0,exacta
+07_panel_expertos,Tabla 28,"6 jueces, V = 0.8",0.604,0.604,0.0,exacta
+07_panel_expertos,Tabla 28,"7 jueces, V = 0.7",0.515,0.515,0.0,exacta
+07_panel_expertos,Tabla 28,"7 jueces, V = 0.75",0.566,0.566,0.0,exacta
+07_panel_expertos,Tabla 28,"7 jueces, V = 0.8",0.62,0.62,0.0,exacta
+04_bertopic,Capítulo 4,Narrativas que superan 384 piezas,474,475,1.0,aproximada
+04_bertopic,Capítulo 4,Mediana de piezas,360,362,2.0,exacta
+04_bertopic,Capítulo 4,Fragmentos,2506,2699,193.0,aproximada
+04_bertopic,Tabla 11,TF-IDF K=6 C_v,0.628,0.638,0.010000000000000009,aproximada
+04_bertopic,Tabla 11,TF-IDF K=6 U_Mass,-1.127,-1.144,0.016999999999999904,aproximada
+04_bertopic,Tabla 11,TF-IDF K=6 NPMI,0.12,0.126,0.006000000000000005,aproximada
+04_bertopic,Tabla 11,TF-IDF K=12 C_v,0.636,0.642,0.006000000000000005,aproximada
+04_bertopic,Tabla 11,BERTopic automático: tópicos (media),10.4,11.2,0.7999999999999989,aproximada
+04_bertopic,Tabla 11,BERTopic automático: C_v (media),0.646,0.631,0.015000000000000013,aproximada
+04_bertopic,Tabla 11,BERTopic automático: NPMI (media),0.122,0.128,0.006000000000000005,aproximada
+04_bertopic,Tabla 11,BERTopic automático: ruido (%),35.4,22.4,13.0,aproximada

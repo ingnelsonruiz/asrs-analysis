@@ -1,54 +1,72 @@
 # Modelo analítico de patrones de error humano en operaciones aeronáuticas (ASRS)
 
-Repositorio de la tesis de Maestría en Ciencia de Datos y Analítica (UNAD)
-**Cristhian Alexander Rodríguez Santanilla**, con la dirección de Andrés Felipe Solis Pino.
+Repositorio del trabajo de grado de la Maestría en Ciencia de Datos y Analítica (UNAD) de **Cristhian Alexander Rodríguez Santanilla**: «Modelo analítico de patrones de error humano en operaciones aeronáuticas a partir de reportes voluntarios del ASRS y estrategias de mitigación para el contexto colombiano».
 
-- Plataforma analítica (versión 2.1): https://asrs-analysis.vercel.app/ (archivo `index.html`). La v2.1 replica las decisiones del flujo reproducible: separador `;` y conteo por reporte, corpus solo con narrativas, fusión de variables estructuradas y texto con k-means++ (50 reinicios, semilla 42), Índice de Complejidad del Reporte sin factores humanos (Tabla 19) y las 16 estrategias del Capítulo 7.
-- Datos: `data/ASRS_DBOnline.csv`, 1.003 reportes públicos y desidentificados del NASA ASRS (julio de 2012 a enero de 2025)
+- Plataforma analítica (versión 2.1): https://asrs-analysis.vercel.app/ (archivo `index.html`). Replica las decisiones del flujo reproducible: separador `;` y conteo por reporte, corpus solo con narrativas, fusión de variables estructuradas y texto con k-means++ (50 reinicios, semilla 42), Índice de Complejidad del Reporte sin factores humanos (Tabla 19) y las 16 estrategias del Capítulo 7.
+- Datos: `ASRS_DBOnline.csv` (1.003 reportes públicos y desidentificados por el ASRS).
 
-## Instalación y verificación
+## Estructura
 
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-pytest -q          # 7 pruebas; incluyen las cifras base del documento (119/240 desenlaces, cortes 26,7/38,1/47,9)
-cd notebooks && jupyter notebook
+```
+ASRS_DBOnline.csv            datos de entrada
+src/asrs_config.py           parámetros del Apéndice B (semilla global 42)
+src/asrs_lib.py              biblioteca de funciones
+src/asrs_verif.py            registro de la verificación contra la tesis
+notebooks/01 … 07            flujo analítico (ver tabla)
+tests/test_asrs.py           7 pruebas unitarias (pytest)
+analisis_panel_expertos.py   análisis del panel (V de Aiken, W de Kendall, priorización)
+reconstruccion_flujo.py      verificación de K y estabilidad por perfil en la fusión (Apéndice G)
+data/panel_expertos_respuestas.csv   valoraciones anónimas del panel (formato largo)
+results/  figures/           salidas
+index.html                   plataforma analítica
 ```
 
-Las semillas están en `src/asrs_config.py` (semilla global 42; semillas de UMAP 42, 7, 123, 2024 y 31415).
-Las versiones de `requirements.txt` son las usadas para generar las cifras de la tesis.
-
-## Qué notebook reproduce cada tabla y figura
+## Notebooks y tablas que reproducen (Tabla D1)
 
 | Notebook | Contenido | Tablas | Figuras |
 |---|---|---|---|
-| 01_preparacion_y_muestra | Integración, depuración, muestra, hueco 2013–2015 | 2, 3, 4 | 1 |
-| 02_eda_campos_multivaluados | Anomalías, detector, resultado, factores humanos, fases y uniones | 5, 6, 7, 8 | 2 |
-| 03_tfidf_lsa_k | TF-IDF, bigramas, LSA 50 frente a 100, métricas por K | 9, 10, 12, 13 | 3 |
-| 04_bertopic | Embeddings por fragmentos, % truncado, BERTopic con 5 semillas, coherencia, tópicos × factores humanos | 11 | — |
-| 05_ablacion_y_perfiles | Ablación (incluye sin anomalías y sin factores humanos), perfiles finales, contingencia texto–fusión, riesgo por perfil | 14, 15, 16, 17, 18 | 4, 5 |
-| 06_indice_y_asociaciones | Índice compuesto, AUC con bootstrap, negación, asociaciones, Fisher, Firth, potencia, valores de Result | 19, 20, 21, 22, 23, E1 | 6, 7, 8 |
-| 07_panel_expertos | Límites de la V de Aiken, V de Aiken por ítem y criterio, W de Kendall con corrección por empates | 28 y resultados del panel | — |
+| 01_preparacion_y_muestra | Integración, depuración, muestra | 2, 3, 4 | 1 |
+| 02_eda_campos_multivaluados | Anomalías, detector, resultado, factores, fases | 5, 6, 7, 8 | 2 |
+| 03_tfidf_lsa_k | TF-IDF, bigramas, LSA, número de grupos | 9, 10, 12, 13 | 3 |
+| 04_bertopic | Embeddings por fragmentos, BERTopic, coherencia | 11 | — |
+| 05_ablacion_y_perfiles | Ablación, perfiles, comparación, riesgo por perfil, K en la fusión | 14–18, G1 | 4, 5 |
+| 06_indice_y_asociaciones | Índice, AUC, negación, asociaciones, Firth, potencia | 19–23, E1 | 6–8 |
+| 07_panel_expertos | V de Aiken, W de Kendall | 28 y 29–33 | — |
 
-Las Tablas 1 y A1–D1 y las Figuras 9 y 10 son descriptivas: tablas de diseño metodológico, plataforma y parámetros, y diagramas de arquitectura.
+## Ejecución
 
-## Decisiones metodológicas
+```bash
+pip install -r requirements.txt
+pytest -q tests
+jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb
+```
 
-- Separador de valores múltiples: `;`. La `/` forma parte del nombre de la categoría.
-- Unidad de conteo: el reporte.
-- Corpus: narrativas de los reportantes 1 y 2, sin sinopsis ni callback y sin marcadores de desidentificación.
-- Campos reservados como criterio externo, nunca usados como insumo: `Primary Problem` y `Result`.
-- Desenlace severo: definición estricta y amplia en `src/asrs_config.py`. La clasificación de cada valor está en la Tabla E1.
-- El índice compuesto se interpreta como **Índice de Complejidad del Reporte** (AUC = 0,57 frente al desenlace severo).
+## Reconstrucción y verificación
 
-## Notebook 04: modelo de embeddings
+Los notebooks, la biblioteca y las pruebas de este repositorio son una **reconstrucción** del flujo a partir de los parámetros documentados en el Apéndice B de la tesis, porque los archivos de trabajo originales no se conservaron en el repositorio. Para que cualquier lector pueda comprobar la correspondencia, cada notebook compara sus cifras con las publicadas y las registra en `results/verificacion_contra_tesis.csv` como *exacta* (igual al valor publicado con su redondeo) o *aproximada*.
 
-Con internet, se usa `sentence-transformers/all-mpnet-base-v2` (opción `USE_ST = True`).
-Sin internet, `src/embeddings/mpnet_np.py` implementa la inferencia del mismo modelo en NumPy. Para esa opción se necesita:
-- `models/pytorch_model.bin`, el archivo de pesos del modelo publicado en Hugging Face;
-- `models/bert-base-uncased-vocab.txt`, que ya está incluido.
+De **300 cifras verificadas, 200 se reproducen exactamente** (67 %):
+
+| Notebook | Cifras | Exactas | Aproximadas |
+|---|---|---|---|
+| 01_preparacion_y_muestra | 24 | 23 | 1 |
+| 02_eda_campos_multivaluados | 53 | 53 | 0 |
+| 03_tfidf_lsa_k | 48 | 26 | 22 |
+| 04_bertopic | 11 | 1 | 10 |
+| 05_ablacion_y_perfiles | 51 | 9 | 42 |
+| 06_indice_y_asociaciones | 104 | 79 | 25 |
+| 07_panel_expertos | 9 | 9 | 0 |
+
+Se reproducen exactamente, entre otras: la estructura y depuración del conjunto, todas las frecuencias de los Capítulos 2 y 3 (Tablas 5 a 8), la matriz TF-IDF (1.003 × 3.240) y los bigramas (Tabla 10), la varianza del LSA (20,7 %) y del bloque estructurado (155 categorías; 88,4 %), los cortes del índice (Tabla 19), el desenlace severo (119 y 240 reportes), los modelos de Fisher y Firth de la Tabla 23 y los umbrales de la V de Aiken (Tabla 28).
+
+Las diferencias se concentran en tres puntos y no cambian ninguna conclusión de la tesis:
+
+1. **Estabilidad por remuestreo (Tablas 12 y 14).** El protocolo exacto de las réplicas no está documentado; con 30 remuestreos con reposición y 50 reinicios, los ARI son entre 0,03 y 0,09 mayores que los publicados, pero se conserva el orden: la fusión 50/50 es la representación más estable de todas las evaluadas.
+2. **Particiones de k-means (Tablas 13 y 15–18).** Los tamaños de los perfiles difieren en cinco reportes o menos; en la Tabla 13, la silueta difiere en menos de 0,001 y el índice de Davies-Bouldin en menos de 0,08; las proporciones por perfil cambian en menos de un punto porcentual.
+3. **BERTopic (Tabla 11).** La fragmentación produce 2.506 fragmentos frente a 2.699 y el ruido de HDBSCAN es mayor; la conclusión se mantiene: los embeddings generales no superan la coherencia de la línea base TF-IDF.
+
+Además, unos pocos reportes con puntaje igual a un corte del índice cambian de nivel por redondeo de punto flotante, lo que mueve algunas razones de momios del ICR sin factores humanos (Tablas 22 y 23); la mayor diferencia es la de la fatiga (hasta 0,21), que tiene solo 44 reportes. La conclusión se mantiene: la carga de trabajo es el único factor significativo tras la corrección de Holm.
 
 ## Panel de expertos
 
-Transcriba las respuestas a `results/panel_expertos_respuestas.csv` con las columnas
-`experto_id, item_id, tipo, criterio, puntaje`, y ejecute el notebook 07.
+`data/panel_expertos_respuestas.csv` contiene solo las valoraciones (escala 1 a 5) de los jueces codificados J1…Jn. Conforme al consentimiento informado, no se publican nombres, organizaciones ni la caracterización individual; la caracterización se reporta de forma agregada en la Tabla 29 de la tesis.
